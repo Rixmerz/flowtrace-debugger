@@ -19,7 +19,7 @@ import {
 import { traceBehaviorDiff } from "./behavior-diff";
 import { renderRuntimes } from "./runtimes";
 
-const mcp = new McpServer({ name: "flowtrace-mcp", version: "2.3.0" });
+const mcp = new McpServer({ name: "flowtrace-mcp", version: "2.4.0" });
 
 /**
  * Open sessions, newest-touched last.

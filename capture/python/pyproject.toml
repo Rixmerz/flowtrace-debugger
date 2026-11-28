@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flowtrace-runtime"
-version = "2.2.0"
+version = "2.3.0"
 description = "FlowTrace v2 Python capture layer — import hook, AST rewrite, JSONL emitter and W3C trace context helpers"
 readme = "README.md"
 license = { text = "MIT" }
