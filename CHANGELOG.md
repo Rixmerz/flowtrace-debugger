@@ -9,6 +9,33 @@ independently; each release names them.
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-11-28 — capture layers 2.3.0, Rust 0.2.0, browser 2.3.0, plugin 2.10.0
+
+Behavioural trace comparison (`flowtrace diff`, `trace_behavior_diff`),
+`file` and `line` on `enter` events in every capture layer, and the fixes from
+the Java and Python trial runs.
+
+### Versions in this release
+
+Every manifest in the repository, so none is left to be guessed:
+
+| Manifest | Version | |
+|---|---|---|
+| `flowtrace-cli/package.json` (`@rixmerz/flowtrace`) | 4.3.0 | bumped; the plugin shim `plugin/bin/flowtrace` pins it |
+| `package.json` (root, private) | 4.3.0 | bumped to match the CLI |
+| `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` | 2.10.0 | bumped together (`scripts/check-plugin.mjs` fails if they differ) |
+| `mcp-server/package.json` (`@flowtrace/mcp-server`) and the server string in `src/server.ts` | 2.4.0 | bumped: `trace_behavior_diff`, `file`/`line` on `trace_find_error` steps |
+| `capture/node/package.json` | 2.3.0 | bumped: `file`/`line`, serializer re-entrancy guard |
+| `capture/python/pyproject.toml` and `flowtrace_runtime/__init__.py` | 2.3.0 | bumped: `file`/`line`, serializer guard, generator pause/resume, `FLOWTRACE_SAFE_REPR`, script directory on `sys.path[0]` |
+| `capture/java/flowtrace-otel-extension/pom.xml` | 2.3.0 | bumped: `file`/`line`, `CaptureGuard`; the shaded jar is now `flowtrace-otel-extension-2.3.0.jar` |
+| `capture/rust/Cargo.toml` (`flowtrace`, `flowtrace-tracing`, `flowtrace-rust`) | 0.2.0 | bumped: `file`/`line`, one-line-body handling; still `publish = false` |
+| `capture/go/go.mod` | — | no version: a module path only; its code changed (`file`/`line`) and ships with the CLI |
+| `capture/browser/package.json` (`@rixmerz/flowtrace-browser`) | 2.3.0 | unchanged |
+| `flowtrace-dashboard/package.json` | 2.2.0 | unchanged |
+| `scripts/package.json` | 0.0.0 | private, unchanged |
+| `schema/flowtrace-v2.json` | 2.0.0 | the contract version is unchanged; `enter` gained the optional `file` and `line` |
+| Fixtures, examples and benchmark crates | — | not released, unchanged |
+
 ### Fixed
 
 - **Tracing Python no longer breaks scripts that import their siblings.**
