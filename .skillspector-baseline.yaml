@@ -1,0 +1,686 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.13.7
+rules: []
+fingerprints:
+- hash: sha256:51a5039c16388befe0f5b77354ce071f447713a52e86e792a679cf0baeb15e92
+  rule_id: AE4
+  file: flowtrace-cli/vendor/dashboard/public/js/components/metrics-panel.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:db4127b23746aaf0d43f695c9df30c0f571f81098330c1aa8bed389be2e64689
+  rule_id: AE4
+  file: flowtrace-cli/vendor/dashboard/public/js/components/table-renderer.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:8ee487fd1fcd37a68872a2b646ae8493d3046944a46d6a7faeec4d9d63d5fce8
+  rule_id: AE4
+  file: flowtrace-dashboard/public/js/components/metrics-panel.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:6ac8c37fa677d93e737118d744ef28104e8a7b4f550de2d14865ca97fb75fde9
+  rule_id: AE4
+  file: flowtrace-dashboard/public/js/components/table-renderer.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:5e2ec2332cb040520d2fca93c4fc545532b0f922e0b09e8ca759de52f2eae21a
+  rule_id: AST7
+  file: capture/python/flowtrace_runtime/bootstrap.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:01369866cb467d11591fec8154069a454bf1958ae0571b6c7f011bb2ecd2dac5
+  rule_id: AST6
+  file: capture/python/flowtrace_runtime/loader.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:0760e7006550bce6b190a4bba98c45508a5e986e9c5d1688463f174e5da7b268
+  rule_id: AST10
+  file: capture/python/flowtrace_runtime/loader.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d3ef27a1bc1322b56094850b483bd5833ec7f21afc6714dbb2998bb13f551deb
+  rule_id: AST1
+  file: capture/python/stub/sitecustomize.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:47c106b9f34d5e767d1cfc693efa59d7bb31a395f86e35593120f2aa97a74218
+  rule_id: AST4
+  file: capture/python/tests/test_audit_fixes.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:907478764a0f2ff920ee102b3f0a9001fea9b453c6c8145b6dad366ce182176f
+  rule_id: AST4
+  file: capture/python/tests/test_audit_fixes.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:20cbc9c68dfa29d1c21f504dc86c8da6eb04f0d479ed7a213d586c0d93f9c920
+  rule_id: AST4
+  file: capture/python/tests/test_audit_fixes.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:ddf6d58ae4af8d5b2e6ca69dce343bd2aa03ce03170dc7ad009cbed5408cbb6d
+  rule_id: AST8
+  file: capture/python/tests/test_hardening.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:813f73debe6b91b3a3f312a10a601ebac42118dcb25c73a9c440271f64e4f4da
+  rule_id: AST1
+  file: capture/python/tests/test_hardening.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:57c1359158cee4abaa80bc52c52faa01f8aa66957ddc5cb039e1f9d09f9e0598
+  rule_id: AST4
+  file: capture/python/tests/test_hardening.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f269e2036823e379f66a0c26864d5c12d4ab659eb7ee85aa0f15ed414ad5e7d7
+  rule_id: AST6
+  file: capture/python/tests/test_hardening.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:7f4b2d5ac70ba0428e731055d312ac40781e48c9465ef5f3ad9f09272712a3a7
+  rule_id: AST4
+  file: capture/python/tests/test_integration.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1db8209bcce0d5241a157e8f68cb7973a50192d54e657473d8a2867fef37e89c
+  rule_id: AST4
+  file: capture/python/tests/test_module_file.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1cfddc68456bee706ac2d31b67da41f235922913ad673d11e4e840f6c85a0823
+  rule_id: AST4
+  file: capture/python/tests/test_noise.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2efc18f73836707334ed57872699dffc60a33af606328a63203d2533070c40c6
+  rule_id: AST4
+  file: capture/python/tests/test_script_dir.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:dd6f99bdf85361d1c29b16811a82d5c1099a78ce56a890320b75c709a928b3e7
+  rule_id: AST8
+  file: capture/python/tests/test_source_location.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d309d6a84cf8f495524c2d88318c62231cfbbe331f154726110b5e923155f873
+  rule_id: AST1
+  file: capture/python/tests/test_source_location.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:81356a74f2a6d5684e834ec5606e25692991425d97cca08c2c64c89bce8d25a2
+  rule_id: AST4
+  file: capture/python/tests/test_source_location.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:ccf3dc4f97c1128f45fd01651c5692857ecac6a2b1dcfc3d7a9288947396949c
+  rule_id: AST6
+  file: capture/python/tests/test_source_location.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1d265890184df73aa654086dc9d4c7fc4cd24d7eeab3daa3713822c2bef64358
+  rule_id: AST6
+  file: capture/python/tests/test_transformer.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:15ff024417c69e8ecb8737252e7304d3f2bbfd25a3acb06a7f305c3d1ea59b1e
+  rule_id: AST1
+  file: capture/python/tests/test_transformer.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:c1f46a07d868bd4e85872f51cee17cd3b27f1d65873d13176c529bd9c11fdb2f
+  rule_id: AST4
+  file: capture/rust/flowtrace-rust/tests/xproc/caller.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:ec39bafbf8d8d67b7709ca252b65afa7c89250ee92520132820d9615cee4ad4e
+  rule_id: TT1
+  file: capture/node/test/fixtures/spawn_child.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:98577a0cbe0970711c0ebce8f7c5be30862d63764902831f256deb1af1d1227a
+  rule_id: TT2
+  file: capture/python/flowtrace_runtime/emitter.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d7d098a9ff59dd347241dd0b825e40d57533440458e50f7d5834f8a7b13d6894
+  rule_id: TT2
+  file: capture/python/flowtrace_runtime/loader.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4977a69583c2f803039a8594962b0a7687f6d99675d8256d211cd095f9c31830
+  rule_id: TT2
+  file: capture/python/flowtrace_runtime/loader.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9645825f2fd667b25d65f8bacd1d9b1ae1fe874c43103924cd011ab3db646278
+  rule_id: RP1
+  file: .github/workflows/v2-ci.yml
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9211f8847676e8f93f94479f238a5710fb490436f4a662cc6fa880ef20d53818
+  rule_id: RP1
+  file: CHANGELOG.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:a3f1b702fe00cf8297f2fa65cfe4870e0e5a6d1f51e8314eb3ef59cd9effd47c
+  rule_id: RP1
+  file: CHANGELOG.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:a6c043ec8dd1bbe09b3fd525b79d79bdaebf53811b099036e89b7a00f4f1da73
+  rule_id: RP1
+  file: README.en.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:8ff69c3b2ab9a01f1ce0d7fe38e76534136d80d97f19218481818dca3833dc22
+  rule_id: RP1
+  file: README.en.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:82ad3256024c11be3bce8698dbc98e1f81a3efcd805a73019178bb95879497a0
+  rule_id: RP1
+  file: README.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:7c2558d9c36fb1adb271a2403f5db33b8978be6dd38fe9d76cb9626af7c648be
+  rule_id: RP1
+  file: README.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:91306e670328ece0861c1bf232254380caaa6f0111ca364df73a5f8f8025542b
+  rule_id: RP1
+  file: mcp-server/src/runtimes.ts
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1dcb3841b64e0daeccc08784b094676aebabe26d6dc11fea3c9d72e4da9894c6
+  rule_id: RP1
+  file: mcp-server/src/runtimes.ts
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:227a60ccb611162296d2a8c0d757b8f5af2ec7de2a739661c71e4966509fbeb1
+  rule_id: RP1
+  file: plugin/bin/flowtrace
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1a163451e7f17cb54ed039c8873f3acd4f9ae1aa010813e05daebe01b6d22171
+  rule_id: RP1
+  file: plugin/commands/trace.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:e2c5d096bfacea8ebea330aa82e963bffad5cb51129cdc59eb63feaab0f3b5ec
+  rule_id: RP1
+  file: plugin/mcp/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:b2f9a8e43199cd19c149f1cdce2c6fe1383ca0df321c40dee26075f62e80ee17
+  rule_id: RP1
+  file: plugin/mcp/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:0ef3ce37acd42e210e6ebb4c766992c7a5b9a6f67a4d87aecb43afe8d53a6bdf
+  rule_id: RP1
+  file: scripts/check-docs.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d7cf4c38de8a33bcba92fa12e02eb0a88b9f82bc4002c01f1a9909c4437618f3
+  rule_id: RP1
+  file: scripts/check-docs.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4545ce9bd506804bda97352c9290982a6aa78f68405e722c84b03b4e0679c625
+  rule_id: RP1
+  file: scripts/check-docs.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:07bb03ed631db056dbae5a98443f8b3ce5273db8bac9d59a4ce9c1f75e956d43
+  rule_id: AS3
+  file: capture/go/flowtracert/cap_regression_test.go
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:da0caac8a14546cd47c6765e4665cace6f888f6c1582104d5fe4101f891f9206
+  rule_id: AS3
+  file: capture/go/flowtracert/emitter.go
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1ae4566cde6399253007d0204eae746709f676b6d42e48f467f416930695f087
+  rule_id: AS3
+  file: capture/go/flowtracert/emitter.go
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:603a20e88615dccb7eeceb92b7521b8a3ebc2f2f441e841ff10b1400a388d451
+  rule_id: AS1
+  file: scripts/MULTI_IDE_SETUP.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:77f5f1a98a50d5f35e1e44131c2afb2f3bf3a73197424196bb756768cf5a56ad
+  rule_id: AS3
+  file: scripts/check-docs.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:ed6dbf3ce9f9fea83b8c60bea38e4fecf313c23bc2f3579aa3ebb7a59ddf306b
+  rule_id: AS1
+  file: scripts/configure-mcp.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:816e0f355b4b9a9907c07c295c38ad3a0fed29771884f265946d2cad17c58d51
+  rule_id: AS1
+  file: scripts/ide-configs/README.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d7ef2e4e3c9f0d9c687aa5156f79a66985a3d00f9fe1de168c32881ae6f97583
+  rule_id: AR2
+  file: capture/go/cmd/flowtrace-go/main.go
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:52c895570ca05479b2b91db1c5c9afe9fcc9624a36c58eacc0ec3f0cf0d2fba6
+  rule_id: AR2
+  file: capture/go/cmd/flowtrace-go/main_test.go
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:355ff5618e15b6700ea112f320ffcb56a9b89e13d112c1fda147fb7a51c8b2c9
+  rule_id: AR2
+  file: flowtrace-cli/lib/commands/run.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d8c5e732ccd3cada62f93bd9f9504666703c662cbe218d0335c761390db095b7
+  rule_id: E1
+  file: .claude/skills/qa-patterns/testing-concepts.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:eb192068b96b087ba5dc1a4aa9e97f4b048be673b3af7064819791791be9a641
+  rule_id: E1
+  file: capture/browser/test/test-collector-e2e.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:366b59bb607d7531b7ea25077c28420fe5a551d57591fc3c39d8ee9eeb589208
+  rule_id: E1
+  file: capture/browser/test/test-events.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:7650ed0c3d12224d41cdc63586c0f5bd4afaf81711f9e0abcd97b76e07a091ea
+  rule_id: E1
+  file: capture/browser/test/test-events.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f3d8b07b59950b6a1449ebfb645e1d2d4bbb428adf58754d25a3d3e640258ef3
+  rule_id: E1
+  file: capture/browser/test/test-events.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:03f524cd3b7944a49fdf69d97b0294c6282777848b83c65376a1854f8798af41
+  rule_id: E1
+  file: capture/browser/test/test-events.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:5bf3a955160bc3776bdc86f08cb8fa81808463d0d311abba963e2b5b973cf1df
+  rule_id: E1
+  file: capture/browser/test/test-events.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:94adec1f6698a371b76ef0e1b5bbb906b7e690f1f18b7e83f815f0049bc10394
+  rule_id: E1
+  file: capture/browser/test/test-events.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:e62d05ac97c531acbe7315ef4af3bdc26f8ade55a2d745f5720d7415dc02723e
+  rule_id: E2
+  file: capture/python/tests/test_hardening.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:c23a892a66481aeeb4aa6b102b5fcfc2cc32acf475aec040ee649f14d44b6073
+  rule_id: E2
+  file: capture/python/tests/test_integration.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:bc753e5eb981565b91dcb8e166b542ebe7507bff0806114d991170ebff20117a
+  rule_id: E2
+  file: capture/python/tests/test_noise.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:e0c1c8d14ef5871aedd380a934999005bb1a912f6f89b9de03afee8df29671a0
+  rule_id: E2
+  file: capture/python/tests/test_script_dir.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:a9e980abc7ccfb914254ecb32bc7a7e971e9e4a635282303f1be7c967324501a
+  rule_id: E2
+  file: capture/python/tests/test_source_location.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:37b133a1913d2e380aeb9998ee8f27e53089c88bbc4091f180572acc8517ddd1
+  rule_id: E2
+  file: capture/rust/flowtrace-rust/tests/xproc/caller.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:bd2e799cefd25d7c333bb514f04ad3451800189421920b637fb816c2ae3c2016
+  rule_id: E2
+  file: flowtrace-cli/test/test-cli-python.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:a54cb89d620412a3303b1e448e09739d4da428b20757989bdbd55314b9d61501
+  rule_id: EA2
+  file: .claude/rules/autonomous-strategy.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:09c0279706d195f0230739bd765ca5d08c446e9462d0ced2b4c77f8ae8469089
+  rule_id: EA2
+  file: .claude/skills/jsbackend-patterns/language-features.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:be68b96f82c32bb5c188b057688bf0c6325dfbccfb00976ff6a5519485256568
+  rule_id: EA1
+  file: plugin/mcp/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:0d553046cc9050474ca49d020c096de87460aa219873f2f1ae27ea071fba1cb1
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f77e28bf55888c0103dffb60eb5e67d3005b01609004273b91f288b7b49ff8df
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:3360a188d28f8b173635bad319187e789a309cdbbb083b38e0671c1b37ba3104
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2d49a201fc032ccbc8d48d5dc1c93ae8a6342c5884957a0cbe8c32a1711a6d1e
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:883fa60a8ee25bfa7ab7a74b34644253c4f797cba518558d7fcc6c7679fcb294
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4ba9325fb21d5c96b8bd5424ec5fe92f6ee72e3d881e992c35760f98bbd05ece
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2d9d2439d90cfa1dd23aa1e36b007b87ff21ab3c2f8b780df8bc0fb3984657f0
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:08757d440aaa4fa21e9ddeaec9856b3add182513f34d1350968eee95a6cd6445
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:fe5a1628b1d47f96c0c65d198236a35ef8a9505e8ffc98b8914a68ce17b94c07
+  rule_id: MP2
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:62240d51e04a0adc63fae4cb7477d9467613bd11de5b24e9ca5a7697abf6621c
+  rule_id: OH3
+  file: CLAUDE.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2ec41dedebbe10183102175770e3126c7a7c2a6f5c133a9b691698545ffad043
+  rule_id: OH3
+  file: capture/node/src/runtime/instrument.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f808b0d1d094bc1540e64927b7951f0a6bffd826ba7a8940cc9aed3503242418
+  rule_id: OH3
+  file: capture/python/flowtrace_runtime/runtime.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2d963647a4775ecc85facdf84cfb08474d43382af30c71e943319e3f6ba55de3
+  rule_id: OH3
+  file: docs/en/characterisation-with-traces.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:23df794d5c7d4d93e7d5eb499f045a3558a36eda282cfb1f69bbed5b37c856c5
+  rule_id: OH3
+  file: docs/sprint3-python-design.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:0eb5a6a6775d6bb721fd7c88b8d714828e5c7e69531a8a0ed17f638d76b871f7
+  rule_id: OH3
+  file: flowtrace-cli/lib/commands/run.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:b9aa30368273ac17308bc5decc981797140fa2c297a80c1a7f182362b4c50fca
+  rule_id: OH3
+  file: flowtrace-cli/test/test-cli-hardening.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f5febb2508ef34e8db3d06adea29302d9103e354362ec0326756c9c691ff7edc
+  rule_id: OH3
+  file: flowtrace-cli/vendor/dashboard/public/js/vendor/chart.umd.min.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:fbf215a06c330f9961cd85c55881b77cef450ca9fdb4ac50c7a5a9458a3b047d
+  rule_id: OH3
+  file: flowtrace-dashboard/public/js/vendor/chart.umd.min.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9be07fa95b0a337f730efe02e86b14c1b022406265c6999692822118ea63fd2b
+  rule_id: PE3
+  file: .claude/skills/jsbackend-patterns/language-features.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:cbf7e1bb13bf0a359fe609a788c8000b37d50540a0156f6aa508bcfd109e8fc1
+  rule_id: PE3
+  file: .claude/skills/py-patterns/best-practices.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:834453e6b0477bce375f0b0a6227e51e5aeeefa2e39cf9bfa63878e5e6fea914
+  rule_id: PE3
+  file: capture/node/test/test-self-instrumentation.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:81130be4af32c989c3ba04100edd7c61de4f95027c40b686e95fd7f239285e32
+  rule_id: PE3
+  file: flowtrace-cli/templates/run-java-template.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:b3274edf2e603ff1c85dfbdc8e80f794ee494484b4e1fd098a9d3191a955af8a
+  rule_id: PE3
+  file: flowtrace-cli/templates/run-java-template.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:3583cd5503caabe99fca8941db7d317bff770d87948615418e99f367bf066c2e
+  rule_id: PE3
+  file: flowtrace-cli/templates/run-java-template.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d4a9135e15e3bff878d04a24384e886fd0edd3ec22adf55dc75cc4103be13331
+  rule_id: PE3
+  file: flowtrace-cli/templates/run-node-template.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:47920346e9e8197f7d0caafeb424c8b1429c53d6c3cc707c3e79b42a415df06f
+  rule_id: PE3
+  file: flowtrace-cli/templates/run-node-template.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:a00aac0b59b1e1f52eed275778f7231747435b1cd89767428203b11c48b91620
+  rule_id: PE3
+  file: flowtrace-cli/templates/run-node-template.sh
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:71a28da5b12ac2cee8d6a95c69f095974c947b9e263b530c298a29ca5aa4fb03
+  rule_id: PE3
+  file: flowtrace-dashboard/test/test-analyze-api.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:eb2b65dddc35c9d7c89cca788a5a3cf41fbf5536ce1e13bb1803d45545d67ea3
+  rule_id: PE3
+  file: flowtrace-dashboard/test/test-analyze-api.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:930d580bf40b5f042612d0b9861341c9a24b8282a5678e723b618183f29f2930
+  rule_id: PE3
+  file: mcp-server/test/test-aggregate.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:3741f8f857cb83977198e5db31909c6e244e1f57eb929031b30b8b6ff9a5e651
+  rule_id: PE3
+  file: mcp-server/test/test-sessions.mjs
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:e580b48649acf5e361796d8690bbcf4fdaa2ae9bc968f15072ad4bd1524e96bd
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2d26fce86f7b3d26ffad473124494918c7259a17a05c01c578b63e05aacb8f8e
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:c852fa133477ea6118e45a4e3d9b05e73eaa87057482dbcd5acdad8d61bce224
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:92e21e88fa763d0a31b930a261b2f22e5c95e8101aee3b9da22140e5f2add6c2
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:5550314dbdc7f72693ecdf0d929a4a97a519ddba731ca41a19dfe3ef68a1e8c1
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d780dc9399936d101044dfd777cfc651e49083c5880b9bd743a9950aa60530d3
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d2eb81d8987f8d3e2463e167e09bf85fc61d1507af996706e51fcdce5d3ba96c
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:89a0a1f8f1127939ee3273566e91805b8fa12e0e021cfd981850682aa1407c77
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2ca4ad06cf6795790b014ccf6681287761064ce0730dbb34c592c82d220f3216
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:2f1142a7c9a2a04cd3b9d7841d1c8f71f1a2e21757c9e738eceed31b293feb88
+  rule_id: P9
+  file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1c3ff9e5f936badae2306237b7eca64c037dc36c0ca653d0b5b9a0ea5b848c83
+  rule_id: P4
+  file: plugin/commands/trace.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:80bb815dec713cd3383911d8c857b8fea41e1992e42b0105d13274bc89926834
+  rule_id: SC1
+  file: capture/browser/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:33b4d554f0b7fc3183c8284c7fe7a0fcb92c9180ed2879f600035c31a9a982a3
+  rule_id: SC1
+  file: capture/browser/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:43eb73778e07cc2aad37b9ee894e75c72a65c0bf3a4dda9060f172f731889d63
+  rule_id: SC1
+  file: capture/node/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:61a101546e82c5afdc0f46e88a5d15be509df9a9586e06936551289441c99fb1
+  rule_id: SC1
+  file: capture/node/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:8609b2b96f457b46c3361c3b107e14008a08d83ab2e47b3ccf665815338b59b5
+  rule_id: SC1
+  file: capture/node/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:dff1585378115db00b52361207b51e0a4ee0ee14b463fd269360ec3db9aa8321
+  rule_id: SC1
+  file: capture/node/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:84093e27e8245b5e3cecd8399aa94c3f5a619de5208fd9ced0bb6d0dec31aaa5
+  rule_id: SC1
+  file: capture/node/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:dd5cba02b0c5af248f078b3b3d656d5115155a74374d106cbd98fa74ff118afb
+  rule_id: SC3
+  file: capture/python/flowtrace_runtime/loader.py
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d9d67471fe9b4a0472e2d097f6e115dbd4ae2876fa7670ce0e8c0ca00103e8d7
+  rule_id: SC1
+  file: examples/golden/express/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:e0b09097bbde015e7864c22dd4429a7156b63508ed47a55d8448dc0550d5c9e6
+  rule_id: SC1
+  file: examples/typescript/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9c795a4120a4126d845285f1a865c57161eb3ae9ed8cbcddeafcdabb81b2b8e3
+  rule_id: SC1
+  file: examples/typescript/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:8823711b30cea98473e82f7ff90bcb0fb17ed093d67617e08dc385217034772c
+  rule_id: SC1
+  file: examples/typescript/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:324f5d3d42237c6cdaa74edbaa1c8634a701ea1e2cca3e09cebcb301bbbf8d99
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d86844201c2656401a51852da5d4fea0dc37a779bcd860aa77edc6adbad73a47
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:8e7ef61639ea9ae49703798b17a35416533caf586523c4994ef6ce09555d6c67
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f0eabddfaaf8bafe9a315fc32e7848c49d517763895925f68ef2f4239d415b25
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:8fa64716e4a649edcb916650de2de8ea5e8be8d34a1365671c8a5ad2b70dd172
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1d247b5055c70bbb5580fda8b6f5a902071467c68936ab20dd413607c4ce0922
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:03e6f37be6f804dfc56c9e64359f7ce6d6d4d00e9ea4dc7784c72a6bfcb51a73
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:bf694adcd32e67ec5f1fdbaa68d34ebf4d1475dbddbdcbccd92f793aa6921ab7
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4262355ac0281c56285e8d4bce48db18f9f76adaae129a46119b5974614c750f
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9c2a2bc516ec1d8af32ca66ce15feeaadbe665d343adf4fc8249bec9cdd24871
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:da1089c5cd50d45653ce86ad91244b652257df33bf7b1669c14df229a703bb22
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:c2225ca9a759c92c70004b36db32e6169d45324a5317fd953eadb29c9b45902b
+  rule_id: SC1
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:684f85c7472f1e2b56ca9317dce02c4ae8f7124cce09edc08aa3b4ae0c799b9c
+  rule_id: SC1
+  file: flowtrace-dashboard/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f93d768c96aa54367de007bd6f7c72eb035a94c56d9181c091728b7bc42c4926
+  rule_id: SC1
+  file: flowtrace-dashboard/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:47650a07b04db195028f8a99022bb96cfdc5bc0d3c7eed333be4571ac05e4e2b
+  rule_id: SC1
+  file: flowtrace-dashboard/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:74f5b1e348b96daebde35977118bda9db0cbb166e15916acadb6b161eaf7c1f4
+  rule_id: SC1
+  file: flowtrace-dashboard/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9b18a4b5c37ffac92c6bb8beceaa53f6e800f0e841e4fcaf2c9548a8bcdc8027
+  rule_id: SC1
+  file: flowtrace-dashboard/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:9dcf62a06a5f9768462f33d09d41300d4a19577223fdb65a6340cb635030efb2
+  rule_id: SC1
+  file: mcp-server/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:ee929aa978f3ce4df8d4aacfcc33fa97931f9b189f1ccfa1a4cb660bb57ac71e
+  rule_id: SC1
+  file: mcp-server/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:83403d56d127d4ccb24ef495e55ecab409c6de63ecbfae62d8e08aa2fb73c9a2
+  rule_id: SC1
+  file: mcp-server/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d568c40e9eab5ab6afdd4fc572fcd0bfe42a2b0a5fa86f76889057a33f521a17
+  rule_id: SC1
+  file: mcp-server/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:6f034bdc03e8ffd7eabb7d7b84ff71519499ece01f57526613580c0192b16729
+  rule_id: SC1
+  file: mcp-server/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:885733024ee0bc878c217239c5fde86c1b41490b7b0bc9ae2bf14fa45cf7c23a
+  rule_id: SC1
+  file: package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:abd1bf5be2ee0ef479ad400dc704c5580a8112d093fd859800bc27455f3434fe
+  rule_id: SC1
+  file: package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4ce072cf46e4669938cb5a15ac26febb3315866feb6b4955fec56856f3fe5237
+  rule_id: SC1
+  file: package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:737c93b211e0334895ebccf1128c5c73e4d535e4b9e2a689ecaa6b00579634e7
+  rule_id: SC1
+  file: scripts/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:3776a947cda5a3ceda076f1985eaa8a2421e951f81e7c7d9cdd0d06bb6690972
+  rule_id: SC4
+  file: capture/browser/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:971ff391c2650f51fb95821bd8d6b76070bad52e8dbbdc27359994446b0d6c40
+  rule_id: SC4
+  file: capture/node/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:df997d264baf9239206e8bfd39582a93eafcc6861083ae1e2317e0e51c559925
+  rule_id: SC4
+  file: capture/python/pyproject.toml
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4a48ae8cd6ede49fe8f8c01c74ed9c9eae8af5b30c39aecfbcd82c1ced436f54
+  rule_id: SC4
+  file: examples/golden/express/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:af134196a673ca1080783762b94abd1929dcd87d9f9a984a5013853801833793
+  rule_id: SC4
+  file: examples/typescript/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:077910c652aec27f24d3dd0af63ea94b27d61916a58068c2f494ab7d64ecead4
+  rule_id: SC4
+  file: flowtrace-cli/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:e18e1ed681270f2b55b02fae4125b8facbb2bcf73ff7facf718d3159ee1a24d7
+  rule_id: SC4
+  file: flowtrace-dashboard/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:d8dc470a7a7ef8f3a9d4daddbd83df8ab5f9c396a9a4c26d2a5e09f976314acc
+  rule_id: SC4
+  file: mcp-server/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:fcc353eb1ffc45c045473465686d00eb036782a741ca803c253b0acd1d502817
+  rule_id: SC4
+  file: package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:bce8124ea3c06337b519cf76540314e5584d646cda9729e59d3bce040323e468
+  rule_id: SC4
+  file: scripts/package.json
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:63b05a446d53b6a8efca3afed2ab48f416f81834e7603382715990fa5da4a34e
+  rule_id: P6
+  file: flowtrace-cli/vendor/trace-diff/behavior-diff.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:f4df6afd6843b7f931151d52643af2f8316c77ae1a1b303dc1fea54196167ba0
+  rule_id: P6
+  file: mcp-server/src/behavior-diff.ts
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:1aaa204190e177ee148579c2cb2fbfd190f18545c3952e4342bb197f79fc72b3
+  rule_id: P6
+  file: plugin/mcp/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:4c6661d693d6ecc99e0810a91a118af93db5e18dbf48dec40245bb9c490a33fe
+  rule_id: TM3
+  file: capture/go/cmd/flowtrace-go/main.go
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:407d237898a0fa72065af6d1d7dde778a4fabe915504a36308d571c17c89c043
+  rule_id: TM2
+  file: docs/es/caracterizacion-con-trazas.md
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
+- hash: sha256:55bdf4c8bfb4523b7a1ccb36816e9a80d29cd1eacac190343085bbccf4bdf380
+  rule_id: YR4
+  file: plugin/mcp/server.bundle.js
+  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
