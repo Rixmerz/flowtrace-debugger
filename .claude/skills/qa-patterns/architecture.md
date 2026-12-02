@@ -101,8 +101,8 @@ strategy:
 ### Test splitting
 ```
 # Split by timing data (Playwright)
-npx playwright test --shard=1/4
-npx playwright test --shard=2/4
+npx --no-install playwright test --shard=1/4
+npx --no-install playwright test --shard=2/4
 
 # Split by file (Jest)
 jest --shard=1/3

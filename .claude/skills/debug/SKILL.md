@@ -119,7 +119,7 @@ Detecta test framework y ejecuta tests:
 
 1. Detectar stack:
    - `Cargo.toml` -> `cargo test [filter]`
-   - `package.json` -> buscar script "test", o `npx vitest run [filter]`, o `npx jest [filter]`
+   - `package.json` -> buscar script "test", o `npx --no-install vitest run [filter]`, o `npx --no-install jest [filter]` (la versión del proyecto, nunca una descargada)
    - `go.mod` -> `go test ./... -run [filter]`
    - `pyproject.toml` -> `pytest [path] -k [filter]`
    - `*.csproj` -> `dotnet test --filter [filter]`

@@ -65,7 +65,7 @@ uv init my-project && cd my-project
 uv add fastapi sqlalchemy pydantic
 uv add --dev pytest ruff mypy
 uv python install 3.13
-uvx ruff check .
+uv run ruff check .   # ruff pinned in the project's dev dependencies
 uv lock && uv sync
 ```
 80-115x faster than pip. Replaces pip, pip-tools, pipx, pyenv, virtualenv, poetry.
