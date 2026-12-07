@@ -124,6 +124,22 @@ test('a command that fails is exit 2 and leaves the baseline untouched', () => {
   assert.equal(fs.readFileSync(path.join(d, '.flowtrace', 'baselines', file), 'utf-8'), before);
 });
 
+test('a command that fails inside traced code is explained by the trace summary: first error and call path', () => {
+  const d = project(`
+function parse(n) { if (n > 1) throw new Error('bad value ' + n); return n; }
+function main() { return parse(5); }
+main();
+`);
+  const r = check(d);
+  assert.equal(r.code, 2, r.out + r.err);
+  assert.match(r.out, /terminó con código 1/);
+  assert.match(r.out, /primer error: Error: bad value 5/);
+  assert.match(r.out, /app\.main/);
+  assert.match(r.out, /app\.parse {2}\{"n":5\}/);
+  assert.ok(lines(r.out).length <= 1 + 7, 'the summary is capped');
+  assert.deepEqual(baselines(d).filter((f) => !f.endsWith('.current.jsonl')), []);
+});
+
 test('a failing first run records nothing', () => {
   const d = project(`${APP(2)}\nthrow new Error('boom');\n`);
   assert.equal(check(d).code, 2);

@@ -35,6 +35,16 @@ independently; each release names them.
   `--changed`, both traces are projected onto the changed files by the `file`
   field of `enter` events before comparing, so a directory- or package-wide
   filter cannot produce phantom differences.
+- **`flowtrace summary [file] [--lines n]`: a trace in a few lines.** The first
+  error (an origin: the span that failed, not the callers the exception unwinds
+  through), where it happened (`file:line`), the call path from the root with
+  arguments trimmed to one line, and counts for what was left out: other
+  errors by type, spans still open, omitted intermediate calls. The line cap is
+  hard (default 12, minimum 5) and the failing call always survives it. One
+  streaming pass over the file. `flowtrace check` uses it to explain a command
+  that failed inside instrumented code. Nothing like it existed: `analyze` opens
+  the dashboard, the truncation system only clips individual values, and the MCP
+  `trace_find_error` loads the whole file and returns an uncapped path.
 
 ## [4.3.0] - 2026-11-28 — capture layers 2.3.0, Rust 0.2.0, browser 2.3.0, plugin 2.10.0
 

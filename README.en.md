@@ -209,6 +209,18 @@ single-file bundle:
 The plugin also puts `flowtrace` on the PATH, so `flowtrace run -- ...` works
 with no global install.
 
+### A trace in a few lines
+
+```bash
+flowtrace summary                       # newest trace in .flowtrace/
+flowtrace summary trace.jsonl --lines 8
+```
+
+The first error, where it happened and the call path to it (arguments trimmed to
+one line), with counts for what did not fit: other errors by type, spans that
+never closed, intermediate calls left out. The line cap is hard, so the output
+is safe to paste into a conversation as it is.
+
 ### Characterisation with traces
 
 One command, no baseline to manage by hand:

@@ -34,12 +34,15 @@ const diffCommand = require('./diff');
 const { _findFlowtraceRoot: findFlowtraceRoot } = require('./run');
 const { ignoresFlowtrace } = require('../gitignore');
 const changed = require('../changed');
+const { summarize } = require('../summary');
 
 const BIN = path.resolve(__dirname, '..', '..', 'bin', 'flowtrace.js');
 const BASELINES = path.join('.flowtrace', 'baselines');
 /** Lines of the failed command's own output shown when it does not succeed. */
 const TAIL_LINES = 5;
 const DEFAULT_LIMIT = 5;
+/** Lines of `flowtrace summary` shown for a command that failed. */
+const FAILURE_LINES = 8;
 
 /** Thrown for anything that must exit 2. */
 class CheckError extends Error {}
@@ -116,6 +119,22 @@ function tail(output) {
   return output.split('\n').map((l) => l.trimEnd())
     .filter((l) => l && !/^\s+at\s/.test(l) && !/^Node\.js v/.test(l))
     .slice(-TAIL_LINES).map((l) => `  ${l}`);
+}
+
+/**
+ * Why a command failed: the first error of its trace and the call path that
+ * holds it, from `flowtrace summary`, when the failure happened inside
+ * instrumented code; otherwise the end of its own output.
+ */
+async function failureDetail(trace, output) {
+  if (hasEvents(trace)) {
+    try {
+      const s = await summarize(trace, { lines: FAILURE_LINES });
+      // The first line only counts spans and trace ids; the reason is below it.
+      if (s.error) return s.lines.slice(1).map((l) => `  ${l}`);
+    } catch { /* an unreadable trace falls back to the output */ }
+  }
+  return tail(output);
 }
 
 // ---------- rendering ----------
@@ -241,7 +260,7 @@ async function checkCommand(options = {}, argv = [], io = {}) {
     if (ran.code !== 0) {
       sayAll([
         `flowtrace check: el comando terminó con código ${ran.code}; no se compara y la baseline no cambia.`,
-        ...tail(ran.output),
+        ...(await failureDetail(p.current, ran.output)),
       ]);
       return 2;
     }

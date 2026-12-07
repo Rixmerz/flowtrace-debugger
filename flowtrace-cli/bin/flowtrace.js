@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * FlowTrace v2 CLI — slim dispatcher.
- * Five commands only: init, run, analyze, diff, check.
+ * Six commands only: init, run, analyze, diff, check, summary.
  */
 
 'use strict';
@@ -104,6 +104,22 @@ function addCompareOptions(cmd) {
     .option('--ignore-file <path>', 'JSON con los ignores por defecto (default: characterisation.json junto a la traza base). Cada entrada puede ser un string o {"name"|"key": ..., "reason": "..."}; el motivo sale en --json')
     .option('--max-spans <n>', 'Máximo de spans a comparar por traza (default: 2000000)');
 }
+
+program
+  .command('summary [file]')
+  .description('Resume una traza en pocas líneas: primer error, camino de llamadas que lo contiene y recuentos de lo omitido')
+  .option('--lines <n>', 'Máximo de líneas de salida (default: 12, mínimo: 5)')
+  .addHelpText('after', `
+Sin archivo usa la traza más reciente de .flowtrace/. El límite de líneas es duro: lo que no
+cabe se resume en un recuento. Los argumentos se recortan a una línea.
+
+Ejemplos:
+  flowtrace summary
+  flowtrace summary .flowtrace/2026-12-07T10-00-00Z.jsonl --lines 8`)
+  .exitOverride((err) => process.exit(err.exitCode === 0 ? 0 : 2))
+  .action(async (file, options) => {
+    process.exitCode = await require('../lib/commands/summary')(file, options);
+  });
 
 addCompareOptions(program
   .command('diff <base> <actual>')

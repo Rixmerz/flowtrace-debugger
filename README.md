@@ -209,6 +209,18 @@ bundle de un solo archivo:
 El plugin también deja `flowtrace` en el PATH, así que `flowtrace run -- ...`
 funciona sin instalación global.
 
+### Una traza en pocas líneas
+
+```bash
+flowtrace summary                       # la traza más reciente de .flowtrace/
+flowtrace summary traza.jsonl --lines 8
+```
+
+El primer error, dónde ocurrió y el camino de llamadas hasta él (argumentos
+recortados a una línea), con recuentos de lo que no cupo: otros errores por tipo,
+spans que nunca se cerraron, llamadas intermedias omitidas. El límite de líneas es
+duro, así que la salida se puede pegar tal cual en una conversación.
+
 ### Caracterización con trazas
 
 Un solo comando, sin gestionar la baseline a mano:
