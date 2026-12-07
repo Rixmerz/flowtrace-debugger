@@ -219,6 +219,16 @@ flowtrace check -- python myapp.py     # later: exit 0 unchanged, 1 different, 2
 flowtrace check --update -- python myapp.py   # accept the new behaviour as the baseline
 ```
 
+Add `--changed [ref]` to `run` or `check` to instrument only the files in
+`git diff <ref>` (default `HEAD`, new files included) instead of the whole
+project; with nothing changed it says so and does not run the command.
+
+| Runtime | `--changed` |
+|---|---|
+| Node / TypeScript | one file exactly; several down to their common directory (the layer's filter is a single path substring); files spread over the project root: exit 2 |
+| Python | one module per changed file; an `__init__.py` selects its whole package |
+| Java, Go, Rust | exit 2 with a one-line reason (their filters take a package prefix, a package or a crate, not a file list) |
+
 It prints one line when nothing changed, and otherwise the differing calls
 (five by default, `--limit`) with a count of the rest. Baselines are local, in
 `.flowtrace/baselines/`, keyed by the command and its directory (`--name` pins

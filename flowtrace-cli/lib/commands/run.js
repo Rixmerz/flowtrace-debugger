@@ -17,6 +17,7 @@ const { detectPythonPrefix } = require('../python-prefix');
 const { detectGoModulePath } = require('../go-module');
 const { detectRustPackageName } = require('../rust-package');
 const { ensureGitignore } = require('../gitignore');
+const changed = require('../changed');
 
 const SUPPORTED_LANGS = new Set(['java', 'python', 'node', 'ts', 'go', 'rust']);
 
@@ -285,6 +286,38 @@ async function runCommand(options = {}, restArgs = []) {
     console.error(chalk.red('Error:'), `Lenguaje no soportado: ${lang}`);
     console.log(chalk.gray(`Soportados: ${[...SUPPORTED_LANGS].join(', ')}`));
     process.exit(2);
+  }
+
+  // --changed narrows the prefix to the git diff. It goes before the output
+  // file is created: a run that refuses, or has nothing to run, leaves nothing.
+  if (options.changed !== undefined) {
+    if (options.packagePrefix || options['package-prefix']) {
+      console.error(chalk.red('Error:'), '--changed y --package-prefix son excluyentes: --changed calcula el prefijo.');
+      process.exit(2);
+    }
+    const ref = options.changed === true ? 'HEAD' : options.changed;
+    let scope;
+    try {
+      const files = changed.listChangedFiles(cwd, ref);
+      // Asked first of all: a runtime that cannot be narrowed fails the same
+      // way whether or not anything changed.
+      scope = changed.scopeFor(lang, files, cwd);
+      if (scope.none) {
+        scope.why = files.length
+          ? `ningún archivo cambiado respecto a ${ref} es código ${lang} instrumentable.`
+          : `sin cambios respecto a ${ref}.`;
+      }
+    } catch (err) {
+      if (!(err instanceof changed.ChangedError)) throw err;
+      console.error(chalk.red('Error:'), err.message);
+      process.exit(2);
+    }
+    if (scope.none) {
+      console.log(`${changed.NOTHING_TO_RUN}: ${scope.why}`);
+      process.exit(0);
+    }
+    options.packagePrefix = scope.prefix;
+    console.log(chalk.gray(`  --changed ${ref}: ${scope.files.length} archivo(s)${scope.note ? ` — ${scope.note}` : ''}`));
   }
 
   // Build output path with ISO-UTC-no-colons filename

@@ -66,6 +66,39 @@ script otherwise starts a new baseline, which records the refactored behaviour
 as the truth). A baseline that CI must see is a committed trace compared with
 `flowtrace diff`, as above.
 
+### Only the files you changed: `--changed`
+
+```bash
+flowtrace check --changed -- python checkout.py          # working tree vs HEAD
+flowtrace check --changed HEAD~1 -- python checkout.py   # vs another ref
+flowtrace run --changed -- python checkout.py            # the same limit, no comparison
+```
+
+The files are those of `git diff <ref>` (staged, unstaged and new untracked
+ones; `.flowtrace/` never). They become the capture layer's own filter
+(`FLOWTRACE_PACKAGE_PREFIX`); no capture layer changed, so what can be narrowed
+is what each filter can say:
+
+| Runtime | What `--changed` instruments |
+|---|---|
+| Node / TypeScript | the file itself, when one changed. When several did, their deepest common directory, because the layer's filter is one path substring. Files with no directory narrower than the project root: exit 2 |
+| Python | the module of each file (found from the `__init__.py` chain). An `__init__.py` selects its whole package |
+| Java, Go, Rust | exit 2 with a one-line reason; nothing is traced rather than everything |
+
+With nothing to trace (no change, or none in a file of that runtime) it prints
+why and exits 0 without running the command.
+
+In `check` the baseline is always recorded over the whole project (a baseline
+taken over whichever files differ today could not be compared with a later run
+that differs in others), and `--changed` only narrows the run being compared.
+Both traces are then reduced to the spans declared in the changed files, by the
+`file` field of their `enter` events, with calls re-parented to the nearest
+kept caller. That makes a directory- or package-wide filter harmless, and makes
+the comparison say only what happened *in the files you touched*. If the
+command never reaches them, `check` says so and exits 0; if it starts or stops
+reaching them, that is a difference (exit 1). A baseline recorded before `file`
+existed cannot be reduced: exit 2, re-record with `--update`.
+
 ## What is compared
 
 Both traces are folded into call trees. A call's identity is

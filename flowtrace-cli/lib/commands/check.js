@@ -33,6 +33,7 @@ const chalk = require('chalk');
 const diffCommand = require('./diff');
 const { _findFlowtraceRoot: findFlowtraceRoot } = require('./run');
 const { ignoresFlowtrace } = require('../gitignore');
+const changed = require('../changed');
 
 const BIN = path.resolve(__dirname, '..', '..', 'bin', 'flowtrace.js');
 const BASELINES = path.join('.flowtrace', 'baselines');
@@ -73,6 +74,8 @@ function baselinePaths(flowRoot, key) {
     trace: path.join(dir, `${key}.jsonl`),
     meta: path.join(dir, `${key}.json`),
     current: path.join(dir, `${key}.current.jsonl`),
+    scopedBase: path.join(dir, `${key}.scoped-baseline.jsonl`),
+    scopedCurrent: path.join(dir, `${key}.scoped-current.jsonl`),
   };
 }
 
@@ -86,8 +89,9 @@ function hasEvents(file) {
  * stdout is not what a hook wants relayed. Only the tail is kept, for the case
  * where the command fails.
  */
-function runTraced({ cwd, argv, outPath, options }) {
+function runTraced({ cwd, argv, outPath, options, changedRef }) {
   const args = [BIN, 'run', '-o', outPath];
+  if (changedRef !== undefined) args.push('--changed', changedRef);
   if (options.lang) args.push('--lang', options.lang);
   if (options.packagePrefix) args.push('--package-prefix', options.packagePrefix);
   if (options.inject) args.push('--inject', options.inject);
@@ -216,7 +220,24 @@ async function checkCommand(options = {}, argv = [], io = {}) {
     const hadBaseline = fs.existsSync(p.trace);
     const recording = !hadBaseline || options.update === true;
 
-    const ran = await runTraced({ cwd, argv, outPath: p.current, options });
+    // --changed narrows the run being compared, never the baseline: a baseline
+    // recorded over the files that happen to differ today cannot be compared
+    // with a later run that differs in other files. Recording takes the whole
+    // project; the comparison then projects both traces to the changed files.
+    const scoped = options.changed !== undefined && !recording;
+    let changedFiles = [];
+    let ref;
+    if (scoped) {
+      ref = options.changed === true ? 'HEAD' : options.changed;
+      changedFiles = changed.listChangedFiles(cwd, ref);
+    }
+
+    const ran = await runTraced({ cwd, argv, outPath: p.current, options, changedRef: scoped ? ref : undefined });
+    const refused = /^Error: (--changed.*)$/m.exec(ran.output);
+    if (ran.code === 2 && refused) {
+      say(`flowtrace check: ${refused[1]}`);
+      return 2;
+    }
     if (ran.code !== 0) {
       sayAll([
         `flowtrace check: el comando terminó con código ${ran.code}; no se compara y la baseline no cambia.`,
@@ -224,7 +245,13 @@ async function checkCommand(options = {}, argv = [], io = {}) {
       ]);
       return 2;
     }
-    if (!hasEvents(p.current)) {
+    const nothing = scoped && ran.output.split('\n').find((l) => l.startsWith(changed.NOTHING_TO_RUN));
+    if (nothing) {
+      say(`flowtrace check: ${nothing.replace(/^flowtrace: /, '')}`);
+      return 0;
+    }
+    // Scoped, an empty trace is an answer: the command never reached the changed files.
+    if (!scoped && !hasEvents(p.current)) {
       sayAll([
         'flowtrace check: la traza está vacía (ninguna función instrumentada se ejecutó).',
         '  Revisa el prefijo con --package-prefix: un prefijo que no coincide da una traza vacía.',
@@ -239,10 +266,40 @@ async function checkCommand(options = {}, argv = [], io = {}) {
       try { createdAt = JSON.parse(fs.readFileSync(p.meta, 'utf-8')).createdAt || now; } catch { /* first record */ }
       fs.writeFileSync(p.meta, JSON.stringify({ command: argv, cwd: path.relative(flowRoot, cwd) || '.', createdAt, updatedAt: now }, null, 2) + '\n');
       const rel = path.relative(cwd, p.trace) || p.trace;
-      say(`flowtrace check: ${hadBaseline ? 'baseline actualizada' : 'baseline grabada (primera ejecución)'} en ${rel}`);
+      const full = options.changed !== undefined ? '; --changed no aplica al grabar: se trazó el proyecto entero' : '';
+      say(`flowtrace check: ${hadBaseline ? 'baseline actualizada' : 'baseline grabada (primera ejecución)'} en ${rel}${full}`);
       const hint = hadBaseline ? null : ignoreHint(flowRoot);
       if (hint) say(hint);
       return 0;
+    }
+
+    let from = p.trace;
+    let to = p.current;
+    let scopeNote = '';
+    if (scoped) {
+      const before = await changed.projectTrace(p.trace, p.scopedBase, changedFiles);
+      const after = hasEvents(p.current)
+        ? await changed.projectTrace(p.current, p.scopedCurrent, changedFiles)
+        : { spans: 0, enters: 0, withoutFile: 0 };
+      for (const [what, st] of [['la baseline', before], ['la traza', after]]) {
+        // Without `file` nothing can be attributed to a changed file, and
+        // "no spans in scope" would read as "unchanged".
+        if (st.enters > 0 && st.withoutFile === st.enters) {
+          throw new CheckError(`${what} no trae el campo \`file\` en sus eventos, así que --changed no puede acotarla${what === 'la baseline' ? '; regrábala con --update' : ''}.`);
+        }
+      }
+      const n = changedFiles.length;
+      if (!before.spans && !after.spans) {
+        say(`flowtrace check: sin cambios: el comando no ejecuta código de los ${n} archivo(s) cambiado(s).`);
+        return 0;
+      }
+      if (!before.spans || !after.spans) {
+        say(`flowtrace check: DIFERENTE: el comando ${after.spans ? 'ahora ejecuta' : 'ya no ejecuta'} código de los archivos cambiados (${before.spans} → ${after.spans} spans).`);
+        return 1;
+      }
+      from = p.scopedBase;
+      to = p.scopedCurrent;
+      scopeNote = `, solo ${n} archivo(s) cambiado(s)`;
     }
 
     const captured = [];
@@ -252,7 +309,7 @@ async function checkCommand(options = {}, argv = [], io = {}) {
     chalk.level = 0;
     let code;
     try {
-      code = await diffCommand(p.trace, p.current, diffOptionsFrom(options, limit), {
+      code = await diffCommand(from, to, diffOptionsFrom(options, limit), {
         cwd,
         stdout: (s) => captured.push(s),
         stderr: (s) => errors.push(s),
@@ -269,13 +326,13 @@ async function checkCommand(options = {}, argv = [], io = {}) {
     const result = JSON.parse(captured.join('\n'));
     const rel = (f) => path.relative(cwd, f) || f;
     if (code === 1) {
-      sayAll(renderDifferent(result, limit, `flowtrace diff ${rel(p.trace)} ${rel(p.current)}`));
+      sayAll(renderDifferent(result, limit, `flowtrace diff ${rel(from)} ${rel(to)}`));
       return 1;
     }
     const truncated = result.truncated_values
       ? `; ${result.truncated_values} valor(es) truncado(s) comparados solo por su prefijo`
       : '';
-    say(`flowtrace check: sin cambios (${result.spans_b} spans)${truncated}`);
+    say(`flowtrace check: sin cambios (${result.spans_b} spans${scopeNote})${truncated}`);
     return 0;
   } catch (err) {
     say(`flowtrace check: ${err.message}`);

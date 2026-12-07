@@ -68,6 +68,40 @@ script empieza una baseline nueva, y esa graba el comportamiento refactorizado c
 verdad). Una baseline que CI deba ver es una traza versionada comparada con
 `flowtrace diff`, como arriba.
 
+### Solo los archivos que cambiaste: `--changed`
+
+```bash
+flowtrace check --changed -- python checkout.py          # árbol de trabajo vs HEAD
+flowtrace check --changed HEAD~1 -- python checkout.py   # contra otra referencia
+flowtrace run --changed -- python checkout.py            # el mismo límite, sin comparar
+```
+
+Los archivos son los de `git diff <ref>` (con y sin `git add`, más los nuevos sin
+versionar; nunca `.flowtrace/`). Se convierten en el filtro propio de la capa de
+captura (`FLOWTRACE_PACKAGE_PREFIX`); ninguna capa cambió, así que se acota lo que
+cada filtro sabe expresar:
+
+| Runtime | Qué instrumenta `--changed` |
+|---|---|
+| Node / TypeScript | el archivo, si cambió uno. Si cambiaron varios, su directorio común más profundo, porque el filtro de la capa es una sola subcadena de ruta. Archivos sin un directorio más estrecho que la raíz del proyecto: salida 2 |
+| Python | el módulo de cada archivo (según la cadena de `__init__.py`). Un `__init__.py` selecciona su paquete entero |
+| Java, Go, Rust | salida 2 con el motivo en una línea; no se traza nada en vez de todo |
+
+Sin nada que trazar (no hay cambios, o ninguno en un archivo de ese runtime) dice
+por qué y sale con 0 sin ejecutar el comando.
+
+En `check` la baseline se graba siempre sobre todo el proyecto (una baseline
+tomada sobre los archivos que difieren hoy no se podría comparar con una ejecución
+posterior que difiera en otros), y `--changed` solo acota la ejecución que se
+compara. Después ambas trazas se reducen a los spans declarados en los archivos
+cambiados, por el campo `file` de sus eventos `enter`, con las llamadas
+re-emparentadas al llamador conservado más cercano. Así un filtro de directorio o
+paquete no produce falsas diferencias, y la comparación dice solo lo que pasó *en
+los archivos que tocaste*. Si el comando nunca los alcanza, `check` lo dice y sale
+con 0; si empieza o deja de alcanzarlos, es una diferencia (salida 1). Una baseline
+grabada antes de que existiera `file` no se puede reducir: salida 2, regrábala con
+`--update`.
+
 ## Qué se compara
 
 Cada traza se pliega en un árbol de llamadas. La identidad de una llamada es

@@ -21,6 +21,20 @@ independently; each release names them.
   (default 5) with a count of the rest. Baselines live in
   `.flowtrace/baselines/` (gitignored by `flowtrace init`), keyed by the command
   and its directory; `--name` pins the key.
+- **`--changed [ref]` on `flowtrace run` and `flowtrace check`: trace only what
+  the change touches.** It limits instrumentation to the files in `git diff
+  <ref>` (default `HEAD`; staged, unstaged and untracked files, never
+  `.flowtrace/`), translated into the capture layer's existing
+  `FLOWTRACE_PACKAGE_PREFIX`; the capture layers are unchanged. Node/TS: one
+  changed file is matched exactly, several only down to their deepest common
+  directory (the filter is one path substring), and files spread over the
+  project root are refused. Python: one module per file; an `__init__.py` selects
+  its whole package. Java, Go and Rust exit 2 with a one-line reason. With
+  nothing to trace it says so and exits 0 without running the command. In
+  `check` the baseline is always recorded over the whole project and, with
+  `--changed`, both traces are projected onto the changed files by the `file`
+  field of `enter` events before comparing, so a directory- or package-wide
+  filter cannot produce phantom differences.
 
 ## [4.3.0] - 2026-11-28 — capture layers 2.3.0, Rust 0.2.0, browser 2.3.0, plugin 2.10.0
 

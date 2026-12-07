@@ -38,6 +38,7 @@ Opciones:
   --package-prefix <pkg>            Prefijo a instrumentar (paquete en Java/Python/Go, ruta en Node/TS)
   --inject <mvn|gradle|java>        Estrategia de inyección JVM (default: auto)
   -o, --out <path>                  Ruta del JSONL (default: .flowtrace/<ISO-UTC>.jsonl)
+  --changed [ref]                   Solo los archivos cambiados respecto a <ref> (default: HEAD)
 
 Auto-detección:
   Sin --lang el CLI detecta el lenguaje según archivos del proyecto:
@@ -54,12 +55,19 @@ Ejemplos:
   flowtrace run --lang java --package-prefix com.example -- java -jar app.jar
   flowtrace run --lang java -- mvn spring-boot:run
   flowtrace run --lang go -- go run ./cmd/api
-  flowtrace run --lang rust -- cargo run --release`)
+  flowtrace run --lang rust -- cargo run --release
+  flowtrace run --changed -- node app.js
+
+--changed (Node/TS y Python; Java, Go y Rust salen con error 2):
+  Node/TS  un archivo exacto; varios, hasta su directorio común (el filtro de Node es una sola ruta)
+  Python   un módulo por archivo; un __init__.py selecciona su paquete entero
+  Sin archivos cambiados no se ejecuta nada y sale con 0.`)
   .option('--lang <lang>', 'Lenguaje de la app: java|python|node|ts|go|rust (auto-detectado si se omite)')
   .option('--package-prefix <pkg>', 'Prefijo a instrumentar (paquete en Java/Python/Go, ruta en Node/TS, nombre de crate en Rust)')
   .option('--inject <strategy>', 'Estrategia de inyección JVM: mvn|gradle|java (default: auto)')
   .option('-o, --out <path>', 'Ruta de salida JSONL (default: .flowtrace/<ISO>.jsonl). Se vacía al empezar')
   .option('--append', 'Con --out: añade a la traza existente en vez de vaciarla al empezar')
+  .option('--changed [ref]', 'Instrumenta solo los archivos de `git diff` contra <ref> (default: HEAD), incluidos los nuevos sin versionar. Node/TS y Python; el resto sale con error 2')
   .allowUnknownOption(true)
   .action(async (options, cmd) => {
     try {
@@ -132,11 +140,15 @@ addCompareOptions(program
   .option('--lang <lang>', 'Lenguaje de la app: java|python|node|ts|go|rust (auto-detectado si se omite)')
   .option('--package-prefix <pkg>', 'Prefijo a instrumentar (como en flowtrace run)')
   .option('--inject <strategy>', 'Estrategia de inyección JVM: mvn|gradle|java (default: auto)')
-  .option('--limit <n>', 'Máximo de líneas de diferencias a mostrar (default: 5)'))
+  .option('--limit <n>', 'Máximo de líneas de diferencias a mostrar (default: 5)')
+  .option('--changed [ref]', 'Traza y compara solo los archivos cambiados respecto a <ref> (default: HEAD); ver `flowtrace run --help`'))
   .addHelpText('after', `
 Sin baseline previa, esta ejecución la graba (una línea) y sale con 0. Las baselines
 viven en .flowtrace/baselines/ (ignorado por git) y se identifican por el comando y su
 directorio; --name fija el nombre si el comando va a cambiar.
+
+Con --changed la baseline se graba siempre sobre el alcance completo y se compara
+proyectada a los archivos cambiados; sin archivos cambiados no se ejecuta nada.
 
 Código de salida:
   0  el comportamiento no cambió (o se grabó la baseline)

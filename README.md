@@ -219,6 +219,16 @@ flowtrace check -- python miapp.py     # después: 0 igual, 1 distinto, 2 no se 
 flowtrace check --update -- python miapp.py   # acepta el comportamiento nuevo como baseline
 ```
 
+Con `--changed [ref]` en `run` o `check` se instrumentan solo los archivos de
+`git diff <ref>` (por defecto `HEAD`, incluidos los nuevos) en vez de todo el
+proyecto; si no cambió nada lo dice y no ejecuta el comando.
+
+| Runtime | `--changed` |
+|---|---|
+| Node / TypeScript | un archivo, exacto; varios, hasta su directorio común (el filtro de la capa es una sola subcadena de ruta); archivos repartidos por la raíz: salida 2 |
+| Python | un módulo por archivo cambiado; un `__init__.py` selecciona su paquete entero |
+| Java, Go, Rust | salida 2 con el motivo en una línea (sus filtros reciben un prefijo de paquete, un paquete o un crate, no una lista de archivos) |
+
 Imprime una línea si no cambió nada y, si cambió, las llamadas que difieren (cinco
 por defecto, `--limit`) con la cuenta del resto. Las baselines son locales, en
 `.flowtrace/baselines/`, identificadas por el comando y su directorio (`--name`
