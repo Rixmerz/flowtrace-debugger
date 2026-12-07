@@ -32,7 +32,7 @@ promises keep their parent span.
 | Variable | Meaning |
 |---|---|
 | `FLOWTRACE_OUTPUT` | Output path. Default `.flowtrace/<iso-timestamp>.jsonl` under cwd. |
-| `FLOWTRACE_PACKAGE_PREFIX` | Only files whose path contains this string are instrumented. Unset: everything under cwd. `node_modules` is never instrumented. |
+| `FLOWTRACE_PACKAGE_PREFIX` | Only files whose path contains this string are instrumented. A comma-separated value is a list: a file matches when its path contains any entry (entries are trimmed, empty ones ignored), so `flowtrace run --changed` can name exact files. A single value with no comma behaves as a plain substring. There is no escape, so a path containing a comma cannot be named. Unset: everything under cwd. `node_modules` is never instrumented. |
 | `FLOWTRACE_MAX_ARG_LENGTH` | Per-value limit on the JSON form of each argument and of the result; `0` disables. Default 512. Over the limit the value becomes `<truncated:{first N chars}...>`. |
 | `FLOWTRACE_MAX_DEPTH` | Deepest span opened; `0` disables the limit. Default 256. Calls nested deeper run untraced and are counted on stderr at exit. This is a stack budget as much as a trace-size one — see *Stack depth* below. |
 | `FLOWTRACE_REDACT_KEYS` | Extra key substrings to redact, comma-separated. Additive to the shared defaults (`password, secret, token, authorization, api_key, url, dsn, connection_string, email`); a matching arg name or nested object key is written as `<redacted>`. |

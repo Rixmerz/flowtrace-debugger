@@ -25,11 +25,9 @@ independently; each release names them.
   the change touches.** It limits instrumentation to the files in `git diff
   <ref>` (default `HEAD`; staged, unstaged and untracked files, never
   `.flowtrace/`), translated into the capture layer's existing
-  `FLOWTRACE_PACKAGE_PREFIX`; the capture layers are unchanged. Node/TS: one
-  changed file is matched exactly, several only down to their deepest common
-  directory (the filter is one path substring), and files spread over the
-  project root are refused. Python: one module per file; an `__init__.py` selects
-  its whole package. Java, Go and Rust exit 2 with a one-line reason. With
+  `FLOWTRACE_PACKAGE_PREFIX`. Node/TS: exactly the changed files, passed as a
+  comma-separated list (see Changed); a path containing a comma is refused.
+  Python: one module per file; an `__init__.py` selects its whole package. Java, Go and Rust exit 2 with a one-line reason. With
   nothing to trace it says so and exits 0 without running the command. In
   `check` the baseline is always recorded over the whole project and, with
   `--changed`, both traces are projected onto the changed files by the `file`
@@ -48,6 +46,18 @@ independently; each release names them.
 
 ### Changed
 
+- **Node capture: `FLOWTRACE_PACKAGE_PREFIX` accepts a comma-separated list.**
+  A file is instrumented when its path contains any entry (entries are trimmed,
+  empty ones dropped), the same shape the Python layer's filter already has, in
+  both the CJS hook and the ESM loader. A value with no comma behaves exactly as
+  before. There is no escape, so a path containing a comma cannot be named: it
+  would split into two filters, the second one wide. `flowtrace run --changed`
+  refuses such a path (and a project directory with a comma in its name) with
+  exit 2, and the default prefix, the project directory, is passed as "under the
+  working directory" when its name has a comma. Why: a change usually touches
+  several files, and the single-substring filter could only narrow them to their
+  common directory, which defeats `--changed`, and failed outright in a flat
+  project.
 - **The plugin carries less prose.** `plugin/agents/flowtrace-analyst.md` and
   `plugin/commands/{trace,analyze,diff}.md` are gone, and the skill is down from
   8.3 KB to 2.1 KB: when to reach for the tool (a bug with no visible cause; a

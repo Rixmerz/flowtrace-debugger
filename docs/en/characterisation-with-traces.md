@@ -76,12 +76,12 @@ flowtrace run --changed -- python checkout.py            # the same limit, no co
 
 The files are those of `git diff <ref>` (staged, unstaged and new untracked
 ones; `.flowtrace/` never). They become the capture layer's own filter
-(`FLOWTRACE_PACKAGE_PREFIX`); no capture layer changed, so what can be narrowed
-is what each filter can say:
+(`FLOWTRACE_PACKAGE_PREFIX`), so what can be narrowed is what each filter can
+say:
 
 | Runtime | What `--changed` instruments |
 |---|---|
-| Node / TypeScript | the file itself, when one changed. When several did, their deepest common directory, because the layer's filter is one path substring. Files with no directory narrower than the project root: exit 2 |
+| Node / TypeScript | exactly the changed files, however many: the layer's filter takes a comma-separated list of paths. A path containing a comma cannot be written in that list (it has no escape: `\` is the Windows path separator), so it is refused with exit 2 instead of being split in two; that includes a project directory whose own name has a comma |
 | Python | the module of each file (found from the `__init__.py` chain). An `__init__.py` selects its whole package |
 | Java, Go, Rust | exit 2 with a one-line reason; nothing is traced rather than everything |
 

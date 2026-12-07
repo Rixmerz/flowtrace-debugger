@@ -237,7 +237,7 @@ proyecto; si no cambió nada lo dice y no ejecuta el comando.
 
 | Runtime | `--changed` |
 |---|---|
-| Node / TypeScript | un archivo, exacto; varios, hasta su directorio común (el filtro de la capa es una sola subcadena de ruta); archivos repartidos por la raíz: salida 2 |
+| Node / TypeScript | exactamente los archivos cambiados (el filtro de la capa acepta una lista de rutas separadas por comas); una ruta con coma: salida 2 |
 | Python | un módulo por archivo cambiado; un `__init__.py` selecciona su paquete entero |
 | Java, Go, Rust | salida 2 con el motivo en una línea (sus filtros reciben un prefijo de paquete, un paquete o un crate, no una lista de archivos) |
 

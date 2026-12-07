@@ -176,7 +176,7 @@ produces an empty trace rather than an error:**
 | Java | the class's package (`com.acme`) |
 | Python | the module name (`myapp`, matching `myapp` and `myapp.*`) |
 | Go | the package **import path** (exact, or `prefix/...`) |
-| Node / TS | the **file path** — `filename.includes(prefix)`, so it is a directory, not a package name |
+| Node / TS | the **file path** — `filename.includes(prefix)`, so it is a directory, not a package name; a comma-separated value is a list (any entry matches), so a path cannot contain a comma |
 
 `flowtrace init` writes it to `.flowtrace/config.json` and `flowtrace run`
 honours it: flag > config > auto-detection.

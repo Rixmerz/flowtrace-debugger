@@ -3,9 +3,9 @@
  * each capture layer's existing filter (FLOWTRACE_PACKAGE_PREFIX). The layers
  * are not touched, so what can be narrowed is what their filters can say:
  *
- *   node / ts  one path substring (`filename.includes(prefix)`): a single file
- *              exactly; several files only down to their deepest common
- *              directory, and no further than that
+ *   node / ts  a comma-separated list of absolute file paths, each matched as
+ *              a path substring: exactly the changed files. A path that itself
+ *              contains a comma cannot be named in that list, so it is refused
  *   python     a comma-separated list of module names: exact per module, except
  *              that an `__init__.py` selects its whole package (the filter
  *              matches `name` and `name.*`)
@@ -64,18 +64,6 @@ function listChangedFiles(cwd, ref = 'HEAD') {
     .sort();
 }
 
-/** Deepest directory (as an absolute path) that contains every file. */
-function commonDir(absFiles) {
-  const split = absFiles.map((f) => path.dirname(f).split(path.sep));
-  let common = split[0];
-  for (const parts of split.slice(1)) {
-    let i = 0;
-    while (i < common.length && i < parts.length && common[i] === parts[i]) i++;
-    common = common.slice(0, i);
-  }
-  return common.join(path.sep) || path.sep;
-}
-
 /** Dotted module name of a .py file, or null when it cannot be imported by name. */
 function pythonModule(abs) {
   const parts = [];
@@ -120,19 +108,18 @@ function scopeFor(lang, files, cwd) {
   const picked = files.filter((f) => NODE_EXT.has(path.extname(f)) && !NODE_MODULES_RE.test(f));
   if (!picked.length) return { none: true };
   const abs = picked.map((f) => path.resolve(cwd, f));
-  if (picked.length === 1) return { prefix: abs[0], files: picked, note: null };
-  const dir = commonDir(abs);
-  if (dir === path.resolve(cwd) || path.relative(cwd, dir).startsWith('..')) {
+  // The layer splits FLOWTRACE_PACKAGE_PREFIX on every comma and has no escape,
+  // so a comma in a path would silently become two filters, the second of them
+  // wide ("b/x.js"). Counted against the absolute path, because that is what
+  // the layer matches: a project directory with a comma is just as unusable.
+  const withComma = abs.filter((f) => f.includes(','));
+  if (withComma.length) {
     throw new ChangedError(
-      `--changed: los ${picked.length} archivos cambiados no comparten un directorio más estrecho que el proyecto, ` +
-      'y la capa de Node filtra por una sola subcadena de ruta. Cambia los archivos por directorio, o acota con --package-prefix <ruta> (sin --changed).'
+      `--changed: la capa de Node separa el filtro por comas y una ruta con coma no se puede expresar: ${withComma[0]}. ` +
+      'Renombra el archivo o el directorio, o acota con --package-prefix <ruta sin comas> (sin --changed).'
     );
   }
-  return {
-    prefix: dir + path.sep,
-    files: picked,
-    note: `la capa de Node filtra por una sola ruta: se instrumenta ${path.relative(cwd, dir).split(path.sep).join('/')}/ entero`,
-  };
+  return { prefix: abs.join(','), files: picked, note: null };
 }
 
 /**
@@ -177,5 +164,4 @@ async function projectTrace(inFile, outFile, files) {
 }
 
 module.exports = { ChangedError, NOTHING_TO_RUN, listChangedFiles, scopeFor, projectTrace };
-module.exports._commonDir = commonDir;
 module.exports._pythonModule = pythonModule;

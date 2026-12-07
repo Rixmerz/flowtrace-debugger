@@ -59,7 +59,7 @@ Ejemplos:
   flowtrace run --changed -- node app.js
 
 --changed (Node/TS y Python; Java, Go y Rust salen con error 2):
-  Node/TS  un archivo exacto; varios, hasta su directorio común (el filtro de Node es una sola ruta)
+  Node/TS  exactamente los archivos cambiados (lista de rutas); una ruta con coma sale con 2
   Python   un módulo por archivo; un __init__.py selecciona su paquete entero
   Sin archivos cambiados no se ejecuta nada y sale con 0.`)
   .option('--lang <lang>', 'Lenguaje de la app: java|python|node|ts|go|rust (auto-detectado si se omite)')

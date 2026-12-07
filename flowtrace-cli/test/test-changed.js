@@ -29,8 +29,8 @@ function git(cwd, ...args) {
 }
 
 /** A committed repository holding `files` ({ relative path: content }). */
-function repo(files) {
-  const d = fs.mkdtempSync(path.join(TMP, 'r-'));
+function repo(files, dirPrefix = 'r-') {
+  const d = fs.mkdtempSync(path.join(TMP, dirPrefix));
   git(d, 'init', '-q');
   write(d, files);
   git(d, 'add', '-A');
@@ -87,17 +87,29 @@ test('listChangedFiles: an explicit ref, a bad ref and a non-repository', () => 
 
 // ---------- the filter each runtime gets ----------
 
-test('node: one file is the filter itself; several narrow to their common directory; spread over the root is refused', () => {
+test('node: the filter is the exact list of changed files, wherever they sit', () => {
   const d = fs.mkdtempSync(path.join(TMP, 'n-'));
   const one = changed.scopeFor('node', ['src/a.js', 'README.md'], d);
   assert.equal(one.prefix, path.join(d, 'src', 'a.js'));
   assert.deepEqual(one.files, ['src/a.js']);
   const two = changed.scopeFor('ts', ['src/orders/a.ts', 'src/orders/deep/b.tsx'], d);
-  assert.equal(two.prefix, path.join(d, 'src', 'orders') + path.sep);
-  assert.match(two.note, /una sola ruta/);
-  assert.throws(() => changed.scopeFor('node', ['src/a.js', 'test/b.js'], d), /no comparten un directorio más estrecho/);
-  assert.throws(() => changed.scopeFor('node', ['a.js', 'b.js'], d), /no comparten/);
+  assert.equal(two.prefix, [path.join(d, 'src', 'orders', 'a.ts'), path.join(d, 'src', 'orders', 'deep', 'b.tsx')].join(','));
+  assert.equal(two.note, null, 'no common-directory fallback to explain any more');
+  // What used to be refused: files in different directories, and in the root.
+  assert.equal(changed.scopeFor('node', ['src/a.js', 'test/b.js'], d).prefix, [path.join(d, 'src', 'a.js'), path.join(d, 'test', 'b.js')].join(','));
+  const flat = changed.scopeFor('node', ['a.js', 'b.js'], d);
+  assert.equal(flat.prefix, [path.join(d, 'a.js'), path.join(d, 'b.js')].join(','));
+  assert.deepEqual(flat.files, ['a.js', 'b.js']);
   assert.deepEqual(changed.scopeFor('node', ['README.md', 'node_modules/x/i.js', 'a.py'], d), { none: true });
+});
+
+test('node: a path with a comma is refused with the reason, never split; so is a project directory with one', () => {
+  const d = fs.mkdtempSync(path.join(TMP, 'n-'));
+  assert.throws(() => changed.scopeFor('node', ['a.js', 'we,ird.js'], d), (e) => e instanceof changed.ChangedError && /coma/.test(e.message) && e.message.includes('we,ird.js'));
+  assert.throws(() => changed.scopeFor('ts', ['a.ts', 'dir,x/b.ts'], d), changed.ChangedError);
+  const withComma = fs.mkdtempSync(path.join(TMP, 'c,'));
+  assert.throws(() => changed.scopeFor('node', ['a.js'], withComma), /coma/, 'the layer matches the absolute path, so a comma in the project directory counts');
+  assert.deepEqual(changed.scopeFor('node', ['README.md', 'we,ird.txt'], d), { none: true }, 'a non-source file with a comma is not traced, so it is not an error');
 });
 
 test('python: one module per file, packages from __init__.py, an __init__ selects its package', () => {
@@ -170,7 +182,55 @@ test('run --changed includes a new, untracked file', () => {
   const r = run(d, ['--changed', '-o', out], ['node', 'src/main.js']);
   assert.equal(r.code, 0, r.out + r.err);
   assert.deepEqual(filesIn(out), ['src/fresh.js', 'src/main.js']);
-  assert.match(r.out, /2 archivo\(s\) — la capa de Node filtra por una sola ruta/);
+  assert.match(r.out, /--changed HEAD: 2 archivo\(s\)\s*$/m, 'no common-directory note');
+});
+
+test('run --changed with several files in the project root traces exactly them (was exit 2)', () => {
+  const d = repo(NODE_FILES);
+  write(d, {
+    'lib.js': 'function price(n) { return { total: n * 3 }; }\nmodule.exports = { price };\n',
+    'other.js': 'function tax(n) { return { tax: n }; }\nmodule.exports = { tax };\n',
+  });
+  const out = path.join(d, 't.jsonl');
+  const r = run(d, ['--changed', '-o', out]);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.deepEqual(filesIn(out), ['lib.js', 'other.js'], 'main.js sits in the same directory, is unchanged, and stays out');
+});
+
+test('run --changed does not trace an unchanged sibling in the same directory', () => {
+  const src = (n) => `function f${n}(x) { return { v: x + ${n} }; }\nmodule.exports = { f${n} };\n`;
+  const d = repo({
+    'package.json': '{"name":"app"}',
+    'main.js': "const a = require('./src/a'); const b = require('./src/b'); const c = require('./src/c');\na.f1(1); b.f2(1); c.f3(1);\n",
+    'src/a.js': src(1), 'src/b.js': src(2), 'src/c.js': src(3),
+  });
+  write(d, { 'src/a.js': `${src(1)}// edited\n`, 'src/b.js': `${src(2)}// edited\n` });
+  const out = path.join(d, 't.jsonl');
+  const r = run(d, ['--changed', '-o', out]);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.deepEqual(filesIn(out), ['src/a.js', 'src/b.js'], 'src/c.js shares the directory with both, and the capture layer never saw it');
+  assert.ok(!events(out).some((e) => e.method === 'f3'), 'no span of the unchanged sibling');
+});
+
+test('run --changed with a changed path containing a comma: exit 2 with one line, nothing run', () => {
+  const d = repo(NODE_FILES);
+  write(d, { 'lib.js': '// edited\n', 'we,ird.js': 'x\n' });
+  const out = path.join(d, 't.jsonl');
+  const r = run(d, ['--changed', '-o', out]);
+  assert.equal(r.code, 2, r.out + r.err);
+  assert.equal(lines(r.err).length, 1, r.err);
+  assert.match(r.err, /coma.*we,ird\.js/);
+  assert.ok(!fs.existsSync(out));
+});
+
+test('run in a project whose directory name has a comma still traces it, and only it (the default prefix is not a list)', () => {
+  const d = repo({ ...NODE_FILES, 'main.js': `require('../c-sibling/x').outside();\n${NODE_FILES['main.js']}` }, 'c,');
+  // The directory is "c,<random>": split at the comma, "<TMP>/c" would also match this sibling.
+  write(path.dirname(d), { 'c-sibling/x.js': 'function outside() { return 1; }\nmodule.exports = { outside };\n' });
+  const out = path.join(d, 't.jsonl');
+  const r = run(d, ['-o', out]);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.deepEqual(filesIn(out), ['lib.js', 'other.js']);
 });
 
 test('run --changed with nothing changed says so, exits 0 and runs nothing', () => {
@@ -262,7 +322,20 @@ test('check --changed: a change that does not alter behaviour is unchanged', () 
   assert.match(r.out, /sin cambios \(1 spans, solo 1 archivo\(s\) cambiado\(s\)\)/);
 });
 
-test('check --changed: a directory-wide filter still compares only the changed files', () => {
+test('check --changed: two changed files in the project root are compared, and nothing else', () => {
+  const d = recorded();
+  write(d, {
+    'lib.js': 'function price(n) { return { total: n * 3 }; }\nmodule.exports = { price };\n',
+    'other.js': 'function tax(n) { return { tax: n * 0.2 }; }\nmodule.exports = { tax };\n',
+  });
+  const r = check(d, ['--changed']);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /DIFERENTE \(2 diferencia/);
+  assert.match(r.out, /lib\.price/);
+  assert.match(r.out, /other\.tax/);
+});
+
+test('check --changed: an unchanged sibling in the same directory is not part of the comparison', () => {
   const src = (n) => `function f${n}(x) { return { v: x + ${n} }; }\nmodule.exports = { f${n} };\n`;
   const d = recorded({
     'main.js': "const a = require('./src/a'); const b = require('./src/b'); const c = require('./src/c');\na.f1(1); b.f2(1); c.f3(1);\n",

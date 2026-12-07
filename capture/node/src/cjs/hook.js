@@ -11,6 +11,7 @@ import { extname } from 'node:path';
 import { cacheKey, cacheGet, cachePut } from '../cache/index.js';
 import { transform } from '../transform/swc.js';
 import { projectRoot } from '../transform/source-location.js';
+import { matchesPrefix } from '../filter.js';
 
 const _require = createRequire(import.meta.url);
 const Module   = _require('module');
@@ -32,7 +33,8 @@ const NODE_MODULES_RE = /[\\/]node_modules[\\/]/;
  * Returns true if the given filename should be instrumented.
  * Filtering is driven by FLOWTRACE_PACKAGE_PREFIX env var:
  *   - If the env var is not set, instrument all non-node_modules files under cwd.
- *   - If it is set, instrument only files whose path includes the prefix.
+ *   - If it is set, instrument only files whose path includes the prefix — or,
+ *     for a comma-separated value, any one of its entries (see ../filter.js).
  *   - node_modules is always excluded.
  *
  * @param {string} filename
@@ -52,7 +54,7 @@ function shouldInstrument(filename) {
     // Default: only instrument files under cwd.
     return filename.startsWith(process.cwd());
   }
-  return filename.includes(prefix);
+  return matchesPrefix(filename, prefix);
 }
 
 /**

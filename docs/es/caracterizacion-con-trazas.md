@@ -78,12 +78,12 @@ flowtrace run --changed -- python checkout.py            # el mismo límite, sin
 
 Los archivos son los de `git diff <ref>` (con y sin `git add`, más los nuevos sin
 versionar; nunca `.flowtrace/`). Se convierten en el filtro propio de la capa de
-captura (`FLOWTRACE_PACKAGE_PREFIX`); ninguna capa cambió, así que se acota lo que
-cada filtro sabe expresar:
+captura (`FLOWTRACE_PACKAGE_PREFIX`), así que se acota lo que cada filtro sabe
+expresar:
 
 | Runtime | Qué instrumenta `--changed` |
 |---|---|
-| Node / TypeScript | el archivo, si cambió uno. Si cambiaron varios, su directorio común más profundo, porque el filtro de la capa es una sola subcadena de ruta. Archivos sin un directorio más estrecho que la raíz del proyecto: salida 2 |
+| Node / TypeScript | exactamente los archivos cambiados, sean cuantos sean: el filtro de la capa acepta una lista de rutas separadas por comas. Una ruta con coma no se puede escribir en esa lista (no hay escape: `\` es el separador de rutas en Windows), así que se rechaza con salida 2 en vez de partirla en dos; vale también para un directorio de proyecto con una coma en su nombre |
 | Python | el módulo de cada archivo (según la cadena de `__init__.py`). Un `__init__.py` selecciona su paquete entero |
 | Java, Go, Rust | salida 2 con el motivo en una línea; no se traza nada en vez de todo |
 

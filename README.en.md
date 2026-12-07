@@ -237,7 +237,7 @@ project; with nothing changed it says so and does not run the command.
 
 | Runtime | `--changed` |
 |---|---|
-| Node / TypeScript | one file exactly; several down to their common directory (the layer's filter is a single path substring); files spread over the project root: exit 2 |
+| Node / TypeScript | exactly the changed files (the layer's filter takes a comma-separated list of paths); a path containing a comma: exit 2 |
 | Python | one module per changed file; an `__init__.py` selects its whole package |
 | Java, Go, Rust | exit 2 with a one-line reason (their filters take a package prefix, a package or a crate, not a file list) |
 

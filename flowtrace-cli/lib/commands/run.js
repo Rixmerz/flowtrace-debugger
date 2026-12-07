@@ -673,6 +673,10 @@ async function runNode({ options, restArgs, cwd, outPath, config = {} }) {
     prefix = cwd;
     console.log(chalk.gray(`  prefix (cwd): ${prefix}`));
   }
+  // The layer reads a comma in the prefix as a list separator. The project
+  // directory is the default prefix, not a list, and a comma in its name must
+  // not turn it into two wide filters: an empty prefix already means "under cwd".
+  if (prefix === cwd && prefix.includes(',')) prefix = '';
 
   // 3. Validate user command
   if (!restArgs.length) {

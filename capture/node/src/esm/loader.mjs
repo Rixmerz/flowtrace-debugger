@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 // Imported eagerly (it is tiny) so the project root is pinned to the cwd the
 // process started in, not the cwd at whatever moment the first file loads.
 import { projectRoot } from '../transform/source-location.js';
+import { matchesPrefix } from '../filter.js';
 
 /**
  * FlowTrace's own source root. Nothing under it is ever instrumented.
@@ -110,7 +111,7 @@ function shouldInstrument(url) {
   if (!prefix) {
     return path.startsWith(process.cwd());
   }
-  return path.includes(prefix);
+  return matchesPrefix(path, prefix);
 }
 
 /**
