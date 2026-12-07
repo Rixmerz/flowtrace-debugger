@@ -9,6 +9,19 @@ independently; each release names them.
 
 ## [Unreleased]
 
+### Added
+
+- **`flowtrace check [options] -- <command>`: characterisation in one command.**
+  It runs the command under `flowtrace run`, then compares the new trace with
+  the stored baseline using the same comparison as `flowtrace diff`. Exit 0
+  behaviour unchanged, 1 behaviour differs, 2 could not run or compare (the
+  command failed, the trace is empty, the comparison was incomplete). The first
+  run records the baseline and exits 0; `--update` replaces it. Output is one
+  line when unchanged, and otherwise the differing calls capped at `--limit`
+  (default 5) with a count of the rest. Baselines live in
+  `.flowtrace/baselines/` (gitignored by `flowtrace init`), keyed by the command
+  and its directory; `--name` pins the key.
+
 ## [4.3.0] - 2026-11-28 — capture layers 2.3.0, Rust 0.2.0, browser 2.3.0, plugin 2.10.0
 
 Behavioural trace comparison (`flowtrace diff`, `trace_behavior_diff`),

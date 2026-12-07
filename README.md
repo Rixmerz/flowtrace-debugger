@@ -211,6 +211,19 @@ funciona sin instalación global.
 
 ### Caracterización con trazas
 
+Un solo comando, sin gestionar la baseline a mano:
+
+```bash
+flowtrace check -- python miapp.py     # la primera vez graba la baseline, sale con 0
+flowtrace check -- python miapp.py     # después: 0 igual, 1 distinto, 2 no se pudo ejecutar o comparar
+flowtrace check --update -- python miapp.py   # acepta el comportamiento nuevo como baseline
+```
+
+Imprime una línea si no cambió nada y, si cambió, las llamadas que difieren (cinco
+por defecto, `--limit`) con la cuenta del resto. Las baselines son locales, en
+`.flowtrace/baselines/`, identificadas por el comando y su directorio (`--name`
+fija el nombre). Para versionar una baseline y que llegue a CI, usa los dos pasos de abajo.
+
 ```bash
 flowtrace run -- python miapp.py                       # graba la base y versiónala
 flowtrace diff base.jsonl .flowtrace/<nueva>.jsonl     # 0 igual · 1 distinto · 2 error

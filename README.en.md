@@ -211,6 +211,19 @@ with no global install.
 
 ### Characterisation with traces
 
+One command, no baseline to manage by hand:
+
+```bash
+flowtrace check -- python myapp.py     # first run records the baseline, exit 0
+flowtrace check -- python myapp.py     # later: exit 0 unchanged, 1 different, 2 could not run
+flowtrace check --update -- python myapp.py   # accept the new behaviour as the baseline
+```
+
+It prints one line when nothing changed, and otherwise the differing calls
+(five by default, `--limit`) with a count of the rest. Baselines are local, in
+`.flowtrace/baselines/`, keyed by the command and its directory (`--name` pins
+the key). To commit a baseline for CI, use the two steps below.
+
 ```bash
 flowtrace run -- python myapp.py                       # record the baseline and commit it
 flowtrace diff base.jsonl .flowtrace/<new>.jsonl       # 0 same · 1 different · 2 error

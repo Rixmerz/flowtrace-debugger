@@ -1,0 +1,290 @@
+/**
+ * `flowtrace check [options] -- <command>` — characterisation in one command:
+ * run <command> under tracing, then compare the new trace with the stored
+ * baseline of that command.
+ *
+ * Exit codes (same meaning as `flowtrace diff`, so a hook or CI gate can treat
+ * the two alike):
+ *   0  behaviour unchanged — or no baseline yet, and this run became it
+ *   1  behaviour differs
+ *   2  could not run or compare: the command failed, left no trace, or the
+ *      comparison was incomplete
+ *
+ * Nothing here compares traces or runs the capture layers. The run is
+ * `flowtrace run` in a child process (it ends with process.exit and mirrors the
+ * traced program's status, so it cannot be called in-process), and the
+ * comparison is diff.js. This file owns only what ties them together: where the
+ * baseline lives, and a short rendering of the result.
+ *
+ * Baselines live in `<project>/.flowtrace/baselines/` — the directory `flowtrace
+ * init` gitignores and `flowtrace run` already writes its traces to — so
+ * recording one never dirties the working tree. They are therefore local: a
+ * clone starts without them, and the first `check` there records instead of
+ * comparing. A baseline that must reach CI is a committed trace compared with
+ * `flowtrace diff`.
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { spawn, spawnSync } = require('child_process');
+const chalk = require('chalk');
+const diffCommand = require('./diff');
+const { _findFlowtraceRoot: findFlowtraceRoot } = require('./run');
+const { ignoresFlowtrace } = require('../gitignore');
+
+const BIN = path.resolve(__dirname, '..', '..', 'bin', 'flowtrace.js');
+const BASELINES = path.join('.flowtrace', 'baselines');
+/** Lines of the failed command's own output shown when it does not succeed. */
+const TAIL_LINES = 5;
+const DEFAULT_LIMIT = 5;
+
+/** Thrown for anything that must exit 2. */
+class CheckError extends Error {}
+
+/** Filename-safe: the key becomes part of three file names. */
+function slug(text, max) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max);
+}
+
+/**
+ * The key that makes two checks of one project coexist. It is derived from the
+ * command and the directory it runs from, so `check -- node a.js` and
+ * `check -- node b.js` do not share a baseline. `--name` replaces it: renaming
+ * a script would otherwise change the key, and a check that silently finds no
+ * baseline records the refactored behaviour as the new truth.
+ */
+function baselineKey({ name, argv, relCwd }) {
+  if (name !== undefined) {
+    if (!/^[A-Za-z0-9._-]+$/.test(name) || name.startsWith('.')) {
+      throw new CheckError(`--name: usa letras, números, ".", "_" o "-" (no "${name}")`);
+    }
+    return name;
+  }
+  const digest = crypto.createHash('sha1').update(JSON.stringify([relCwd, argv])).digest('hex').slice(0, 10);
+  return `${slug(argv.join(' '), 40) || 'check'}-${digest}`;
+}
+
+function baselinePaths(flowRoot, key) {
+  const dir = path.join(flowRoot, BASELINES);
+  return {
+    dir,
+    trace: path.join(dir, `${key}.jsonl`),
+    meta: path.join(dir, `${key}.json`),
+    current: path.join(dir, `${key}.current.jsonl`),
+  };
+}
+
+/** A trace with no bytes means no instrumented function ran. */
+function hasEvents(file) {
+  try { return fs.statSync(file).size > 0; } catch { return false; }
+}
+
+/**
+ * Runs `flowtrace run` as a child, output captured: the traced program's own
+ * stdout is not what a hook wants relayed. Only the tail is kept, for the case
+ * where the command fails.
+ */
+function runTraced({ cwd, argv, outPath, options }) {
+  const args = [BIN, 'run', '-o', outPath];
+  if (options.lang) args.push('--lang', options.lang);
+  if (options.packagePrefix) args.push('--package-prefix', options.packagePrefix);
+  if (options.inject) args.push('--inject', options.inject);
+  args.push('--', ...argv);
+
+  return new Promise((resolve) => {
+    // stdin stays attached: a traced program may read it, and `run` can ask
+    // which language to use in a directory that holds several projects.
+    const child = spawn(process.execPath, args, { cwd, stdio: ['inherit', 'pipe', 'pipe'] });
+    let output = '';
+    const keep = (chunk) => { output = (output + chunk).slice(-8192); };
+    child.stdout.on('data', keep);
+    child.stderr.on('data', keep);
+    child.on('error', (err) => resolve({ code: 2, output: err.message }));
+    child.on('close', (code, signal) => resolve({ code: signal ? 1 : code, output }));
+  });
+}
+
+/** The last lines of the output, minus stack frames and Node's version footer:
+ *  they push the line that names the error out of a window this short. */
+function tail(output) {
+  return output.split('\n').map((l) => l.trimEnd())
+    .filter((l) => l && !/^\s+at\s/.test(l) && !/^Node\.js v/.test(l))
+    .slice(-TAIL_LINES).map((l) => `  ${l}`);
+}
+
+// ---------- rendering ----------
+
+const fmt = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
+const errText = (e) => (e ? e.type : 'sin error');
+
+/** One line per difference: what changed, where in the call tree. */
+function sampleLine(category, s) {
+  const where = s.path ? s.path.join(' > ') : s.call;
+  switch (category) {
+    case 'calls_added': return `+ llamada nueva: ${where}`;
+    case 'calls_removed': return `- llamada que ya no ocurre: ${where}`;
+    case 'calls_reordered': return `~ reordenada (${s.from} → ${s.to}): ${where}`;
+    case 'count_changed': return `# ${s.method}: ${s.before} → ${s.after} llamadas`;
+    case 'error_changed':
+    case 'error_msg_changed': return `! error: ${where}: ${errText(s.before)} → ${errText(s.after)}`;
+    default: {
+      const d = s.diff && s.diff[0];
+      return d
+        ? `* ${where}: ${d.path}: ${fmt(d.before)} → ${fmt(d.after)}`
+        : `* ${where}: ${category === 'args_changed' ? 'argumentos' : 'resultado'} distintos`;
+    }
+  }
+}
+
+const CATEGORIES = [
+  'result_changed', 'args_changed', 'error_changed', 'error_msg_changed',
+  'calls_added', 'calls_removed', 'calls_reordered', 'count_changed',
+];
+
+/** The differing calls, capped at `limit` lines, with a count of the rest. */
+function renderDifferent(result, limit, hint) {
+  const total = CATEGORIES.reduce((n, c) => n + (result.summary[c] || 0), 0);
+  const lines = [];
+  for (const category of CATEGORIES) {
+    for (const s of result.samples[category] || []) lines.push(sampleLine(category, s));
+  }
+  const shown = lines.slice(0, limit);
+  const out = [`flowtrace check: DIFERENTE (${total} diferencia(s))`, ...shown.map((l) => `  ${l}`)];
+  if (total > shown.length) out.push(`  … y ${total - shown.length} más — ${hint}`);
+  return out;
+}
+
+// ---------- main ----------
+
+function copyAtomic(from, to) {
+  const tmp = `${to}.tmp`;
+  fs.copyFileSync(from, tmp);
+  fs.renameSync(tmp, to);
+}
+
+/** `.flowtrace/` untracked would show up in `git status`; say so once. */
+function ignoreHint(flowRoot) {
+  if (!fs.existsSync(path.join(flowRoot, '.git'))) return null;
+  const gi = path.join(flowRoot, '.gitignore');
+  if (fs.existsSync(gi) && ignoresFlowtrace(fs.readFileSync(gi, 'utf-8'))) return null;
+  const r = spawnSync('git', ['check-ignore', '-q', BASELINES], { cwd: flowRoot });
+  return r.status === 0 ? null : '  aviso: .flowtrace/ no está en .gitignore; ejecuta `flowtrace init` para ignorarlo.';
+}
+
+function diffOptionsFrom(options, limit) {
+  return {
+    ignoreMethod: options.ignoreMethod,
+    ignoreKey: options.ignoreKey,
+    ignoreOrder: options.ignoreOrder,
+    normalizeAddresses: options.normalizeAddresses,
+    errorMsg: options.errorMsg,
+    ignoreFile: options.ignoreFile,
+    maxSpans: options.maxSpans,
+    limit,
+    json: true,
+  };
+}
+
+/**
+ * @returns {Promise<number>} the exit code. Lines go through `io.stdout` so the
+ * tests (and a caller that captures them) decide where they end up.
+ */
+async function checkCommand(options = {}, argv = [], io = {}) {
+  const cwd = io.cwd || process.cwd();
+  const say = io.stdout || ((s) => process.stdout.write(`${s}\n`));
+  const sayAll = (lines) => lines.forEach(say);
+
+  try {
+    if (!argv.length) {
+      throw new CheckError('falta el comando. Uso: flowtrace check [opciones] -- <comando>');
+    }
+    const limit = options.limit === undefined ? DEFAULT_LIMIT : Number(options.limit);
+    if (!Number.isInteger(limit) || limit < 1) {
+      throw new CheckError(`--limit: se esperaba un entero positivo, no "${options.limit}"`);
+    }
+
+    const flowRoot = findFlowtraceRoot(cwd);
+    const key = baselineKey({
+      name: options.name,
+      argv,
+      relCwd: path.relative(flowRoot, cwd).split(path.sep).join('/') || '.',
+    });
+    const p = baselinePaths(flowRoot, key);
+    fs.mkdirSync(p.dir, { recursive: true });
+    const hadBaseline = fs.existsSync(p.trace);
+    const recording = !hadBaseline || options.update === true;
+
+    const ran = await runTraced({ cwd, argv, outPath: p.current, options });
+    if (ran.code !== 0) {
+      sayAll([
+        `flowtrace check: el comando terminó con código ${ran.code}; no se compara y la baseline no cambia.`,
+        ...tail(ran.output),
+      ]);
+      return 2;
+    }
+    if (!hasEvents(p.current)) {
+      sayAll([
+        'flowtrace check: la traza está vacía (ninguna función instrumentada se ejecutó).',
+        '  Revisa el prefijo con --package-prefix: un prefijo que no coincide da una traza vacía.',
+      ]);
+      return 2;
+    }
+
+    if (recording) {
+      copyAtomic(p.current, p.trace);
+      const now = new Date().toISOString();
+      let createdAt = now;
+      try { createdAt = JSON.parse(fs.readFileSync(p.meta, 'utf-8')).createdAt || now; } catch { /* first record */ }
+      fs.writeFileSync(p.meta, JSON.stringify({ command: argv, cwd: path.relative(flowRoot, cwd) || '.', createdAt, updatedAt: now }, null, 2) + '\n');
+      const rel = path.relative(cwd, p.trace) || p.trace;
+      say(`flowtrace check: ${hadBaseline ? 'baseline actualizada' : 'baseline grabada (primera ejecución)'} en ${rel}`);
+      const hint = hadBaseline ? null : ignoreHint(flowRoot);
+      if (hint) say(hint);
+      return 0;
+    }
+
+    const captured = [];
+    const errors = [];
+    // diff colours its error prefix; this output is relayed as plain text.
+    const colour = chalk.level;
+    chalk.level = 0;
+    let code;
+    try {
+      code = await diffCommand(p.trace, p.current, diffOptionsFrom(options, limit), {
+        cwd,
+        stdout: (s) => captured.push(s),
+        stderr: (s) => errors.push(s),
+      });
+    } finally {
+      chalk.level = colour;
+    }
+    if (code === 2) {
+      // diff's message is already one Spanish sentence saying why; relay it.
+      const why = errors.find(Boolean) || 'la comparación falló';
+      say(`flowtrace check: ${why}`);
+      return 2;
+    }
+    const result = JSON.parse(captured.join('\n'));
+    const rel = (f) => path.relative(cwd, f) || f;
+    if (code === 1) {
+      sayAll(renderDifferent(result, limit, `flowtrace diff ${rel(p.trace)} ${rel(p.current)}`));
+      return 1;
+    }
+    const truncated = result.truncated_values
+      ? `; ${result.truncated_values} valor(es) truncado(s) comparados solo por su prefijo`
+      : '';
+    say(`flowtrace check: sin cambios (${result.spans_b} spans)${truncated}`);
+    return 0;
+  } catch (err) {
+    say(`flowtrace check: ${err.message}`);
+    return 2;
+  }
+}
+
+module.exports = checkCommand;
+module.exports._baselineKey = baselineKey;
+module.exports._baselinePaths = baselinePaths;
+module.exports._renderDifferent = renderDifferent;
+module.exports.CheckError = CheckError;

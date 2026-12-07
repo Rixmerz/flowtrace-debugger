@@ -33,6 +33,41 @@ direcciones de memoria como `0x7f3a…` tal cual, en vez de `0x<addr>`), `--limi
 defecto; los conteos son siempre exactos), `--json` (el mismo objeto que
 devuelve la herramienta MCP).
 
+## Un solo comando: `flowtrace check`
+
+```bash
+flowtrace check -- python checkout.py            # primera vez: graba la baseline, sale con 0
+flowtrace check -- python checkout.py            # después: compara con ella
+flowtrace check --update -- python checkout.py   # reemplaza la baseline
+```
+
+Ejecuta el comando con `flowtrace run` y compara con el mismo código que
+`flowtrace diff`, así que los flags de ignores (`--ignore-key`, `--ignore-method`,
+`--ignore-order`, `--no-error-msg`, `--no-normalize-addresses`, `--ignore-file`,
+`--max-spans`) y la normalización por defecto funcionan igual.
+
+| Salida | Significado |
+|---|---|
+| 0 | el comportamiento no cambió, o no había baseline y esta ejecución lo es |
+| 1 | el comportamiento cambió |
+| 2 | no se pudo ejecutar o comparar: el comando salió con error, no se ejecutó ninguna función instrumentada, o la comparación quedó incompleta |
+
+Un comando que falla es salida 2 y no toca la baseline: una ejecución cortada a
+la mitad se leería como "llamadas que ya no ocurren". La salida es una línea si
+no cambió nada; si cambió, las llamadas que difieren (como mucho `--limit`, por
+defecto 5), luego `… y N más` y el comando `flowtrace diff` que las muestra todas.
+
+**Dónde viven las baselines.** `.flowtrace/baselines/<clave>.jsonl` (más un
+`<clave>.json` con el comando y las fechas, y `<clave>.current.jsonl`, la última
+ejecución). Es el directorio que `flowtrace init` ignora en git y donde `flowtrace
+run` ya escribe, así que grabar una no ensucia el árbol de trabajo; el primer
+`check` tras un `git clone` vuelve a grabar en vez de comparar. La clave es un slug
+del comando más un hash del comando y de su directorio relativo al proyecto, así que
+varios checks conviven. Fíjala con `--name` si el comando va a cambiar (renombrar un
+script empieza una baseline nueva, y esa graba el comportamiento refactorizado como
+verdad). Una baseline que CI deba ver es una traza versionada comparada con
+`flowtrace diff`, como arriba.
+
 ## Qué se compara
 
 Cada traza se pliega en un árbol de llamadas. La identidad de una llamada es

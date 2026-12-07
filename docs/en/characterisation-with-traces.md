@@ -31,6 +31,41 @@ Options: `--ignore-method <glob>` and `--ignore-key <key>` (both repeatable),
 memory addresses such as `0x7f3a…` verbatim instead of as `0x<addr>`), `--limit N` (samples per category, default
 10; counts are always exact), `--json` (the same object the MCP tool returns).
 
+## One command: `flowtrace check`
+
+```bash
+flowtrace check -- python checkout.py            # first run: records the baseline, exit 0
+flowtrace check -- python checkout.py            # later runs: compare with it
+flowtrace check --update -- python checkout.py   # replace the baseline
+```
+
+It runs the command under `flowtrace run` and compares with the same code as
+`flowtrace diff`, so the ignore flags (`--ignore-key`, `--ignore-method`,
+`--ignore-order`, `--no-error-msg`, `--no-normalize-addresses`,
+`--ignore-file`, `--max-spans`) and the default normalisation work unchanged.
+
+| Exit | Meaning |
+|---|---|
+| 0 | behaviour unchanged, or no baseline existed and this run became it |
+| 1 | behaviour differs |
+| 2 | could not run or compare: the command exited non-zero, no instrumented function ran, or the comparison was incomplete |
+
+A failing command is exit 2 and never touches the baseline: a run that died
+half way would otherwise be reported as "calls removed". Output is a single line
+when unchanged; when different, the differing calls, at most `--limit` (default
+5), then `… and N more` and the `flowtrace diff` command that shows all of them.
+
+**Where baselines live.** `.flowtrace/baselines/<key>.jsonl` (plus a `<key>.json`
+with the command and dates, and `<key>.current.jsonl`, the latest run). That is
+the directory `flowtrace init` gitignores and `flowtrace run` already writes to,
+so recording one does not dirty the working tree; the first `check` after
+`git clone` records again instead of comparing. The key is a slug of the command
+plus a hash of the command and its directory relative to the project, so several
+checks coexist. Pin it with `--name` when the command will change (renaming a
+script otherwise starts a new baseline, which records the refactored behaviour
+as the truth). A baseline that CI must see is a committed trace compared with
+`flowtrace diff`, as above.
+
 ## What is compared
 
 Both traces are folded into call trees. A call's identity is

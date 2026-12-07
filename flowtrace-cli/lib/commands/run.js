@@ -876,5 +876,6 @@ runCommand._detectGoModulePath = detectGoModulePath;
 runCommand._buildRustInvocation = buildRustInvocation;
 runCommand._parseCargoCommand = parseCargoCommand;
 runCommand._detectRustPackageName = detectRustPackageName;
+runCommand._findFlowtraceRoot = findFlowtraceRoot;
 
 module.exports = runCommand;

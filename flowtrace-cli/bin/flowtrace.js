@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * FlowTrace v2 CLI — slim dispatcher.
- * Four commands only: init, run, analyze, diff.
+ * Five commands only: init, run, analyze, diff, check.
  */
 
 'use strict';
@@ -85,17 +85,22 @@ program
 
 const collect = (value, previous) => [...previous, value];
 
-program
+/** The comparison options `diff` and `check` share: both run the same diff. */
+function addCompareOptions(cmd) {
+  return cmd
+    .option('--ignore-method <glob>', 'Ignora llamadas cuyo módulo.clase.método calce (y todo lo que llaman). Repetible', collect, [])
+    .option('--ignore-key <clave>', 'Ignora una clave volátil en args/result: nombre, glob, o ruta (result.user.id). Repetible', collect, [])
+    .option('--ignore-order', 'No considera el orden entre llamadas hermanas (flujos concurrentes)')
+    .option('--no-normalize-addresses', 'Compara las direcciones de memoria (0x7f...) tal cual, sin normalizarlas a 0x<addr>')
+    .option('--no-error-msg', 'No compara los mensajes de error, solo su tipo')
+    .option('--ignore-file <path>', 'JSON con los ignores por defecto (default: characterisation.json junto a la traza base). Cada entrada puede ser un string o {"name"|"key": ..., "reason": "..."}; el motivo sale en --json')
+    .option('--max-spans <n>', 'Máximo de spans a comparar por traza (default: 2000000)');
+}
+
+addCompareOptions(program
   .command('diff <base> <actual>')
-  .description('Compara el comportamiento de dos trazas del mismo flujo (test de caracterización)')
-  .option('--ignore-method <glob>', 'Ignora llamadas cuyo módulo.clase.método calce (y todo lo que llaman). Repetible', collect, [])
-  .option('--ignore-key <clave>', 'Ignora una clave volátil en args/result: nombre, glob, o ruta (result.user.id). Repetible', collect, [])
-  .option('--ignore-order', 'No considera el orden entre llamadas hermanas (flujos concurrentes)')
-  .option('--no-normalize-addresses', 'Compara las direcciones de memoria (0x7f...) tal cual, sin normalizarlas a 0x<addr>')
-  .option('--no-error-msg', 'No compara los mensajes de error, solo su tipo')
-  .option('--ignore-file <path>', 'JSON con los ignores por defecto (default: characterisation.json junto a la traza base). Cada entrada puede ser un string o {"name"|"key": ..., "reason": "..."}; el motivo sale en --json')
+  .description('Compara el comportamiento de dos trazas del mismo flujo (test de caracterización)'))
   .option('--limit <n>', 'Máximo de ejemplos por categoría (default: 10)')
-  .option('--max-spans <n>', 'Máximo de spans a comparar por traza (default: 2000000)')
   .option('--json', 'Imprime el resultado como JSON (el mismo objeto que la tool MCP trace_behavior_diff)')
   .addHelpText('after', `
 Ignora siempre: ts, duration_ns, trace_id/span_id/parent_id, thread, file/line.
@@ -117,6 +122,35 @@ Ejemplos:
     // exitCode rather than process.exit(): a --json result piped to another
     // process must be flushed before the process ends.
     process.exitCode = await require('../lib/commands/diff')(base, actual, options);
+  });
+
+addCompareOptions(program
+  .command('check')
+  .description('Ejecuta el comando con trazado y lo compara con su baseline (test de caracterización en un paso)')
+  .option('--update', 'Reemplaza la baseline por la traza de esta ejecución')
+  .option('--name <nombre>', 'Nombre fijo de la baseline (default: derivado del comando y su directorio)')
+  .option('--lang <lang>', 'Lenguaje de la app: java|python|node|ts|go|rust (auto-detectado si se omite)')
+  .option('--package-prefix <pkg>', 'Prefijo a instrumentar (como en flowtrace run)')
+  .option('--inject <strategy>', 'Estrategia de inyección JVM: mvn|gradle|java (default: auto)')
+  .option('--limit <n>', 'Máximo de líneas de diferencias a mostrar (default: 5)'))
+  .addHelpText('after', `
+Sin baseline previa, esta ejecución la graba (una línea) y sale con 0. Las baselines
+viven en .flowtrace/baselines/ (ignorado por git) y se identifican por el comando y su
+directorio; --name fija el nombre si el comando va a cambiar.
+
+Código de salida:
+  0  el comportamiento no cambió (o se grabó la baseline)
+  1  el comportamiento cambió
+  2  no se pudo ejecutar o comparar (el comando falló, traza vacía, comparación incompleta)
+
+Ejemplos:
+  flowtrace check -- node app.js
+  flowtrace check --update -- node app.js
+  flowtrace check --ignore-key created_at -- python main.py`)
+  // 1 means "behaviour differs" here, as in diff: usage errors exit 2.
+  .exitOverride((err) => process.exit(err.exitCode === 0 ? 0 : 2))
+  .action(async (options, cmd) => {
+    process.exitCode = await require('../lib/commands/check')(options, cmd.args || []);
   });
 
 program.parse(process.argv);
