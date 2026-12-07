@@ -10,6 +10,11 @@
  *   2  could not run or compare: the command failed, left no trace, or the
  *      comparison was incomplete
  *
+ * "The command failed" means a non-zero exit code that `--allow-exit` does not
+ * list. A listed code is an expected outcome (a CLI that exits 1 for "found
+ * differences", the test of an error path): the run is recorded or compared like
+ * any other, and the exit code itself is part of the behaviour being compared.
+ *
  * Nothing here compares traces or runs the capture layers. The run is
  * `flowtrace run` in a child process (it ends with process.exit and mirrors the
  * traced program's status, so it cannot be called in-process), and the
@@ -46,6 +51,31 @@ const FAILURE_LINES = 8;
 
 /** Thrown for anything that must exit 2. */
 class CheckError extends Error {}
+
+/**
+ * `--allow-exit 1,3` -> [1, 3]. Strict on purpose: a typo that silently allowed
+ * nothing, or everything, would turn a failing command into a green check.
+ */
+function parseAllowExit(raw) {
+  if (raw === undefined) return [];
+  const bad = () => new CheckError(
+    `--allow-exit: se esperaba una lista de códigos de salida (enteros de 0 a 255) separados por comas, como "1" o "1,3", no "${raw}"`
+  );
+  if (typeof raw !== 'string') throw bad();
+  const codes = raw.split(',').map((c) => c.trim());
+  if (!codes.every((c) => /^\d{1,3}$/.test(c) && Number(c) <= 255)) throw bad();
+  return [...new Set(codes.map(Number))].sort((a, b) => a - b);
+}
+
+/** The exit code a baseline was recorded with, or null: old baselines have none. */
+function recordedExitCode(metaFile) {
+  try {
+    const { exitCode } = JSON.parse(fs.readFileSync(metaFile, 'utf-8'));
+    return Number.isInteger(exitCode) ? exitCode : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Filename-safe: the key becomes part of three file names. */
 function slug(text, max) {
@@ -109,7 +139,7 @@ function runTraced({ cwd, argv, outPath, options, changedRef }) {
     child.stdout.on('data', keep);
     child.stderr.on('data', keep);
     child.on('error', (err) => resolve({ code: 2, output: err.message }));
-    child.on('close', (code, signal) => resolve({ code: signal ? 1 : code, output }));
+    child.on('close', (code, signal) => resolve({ code: signal ? 1 : code, signal: Boolean(signal), output }));
   });
 }
 
@@ -166,10 +196,14 @@ const CATEGORIES = [
   'calls_added', 'calls_removed', 'calls_reordered', 'count_changed',
 ];
 
-/** The differing calls, capped at `limit` lines, with a count of the rest. */
-function renderDifferent(result, limit, hint) {
-  const total = CATEGORIES.reduce((n, c) => n + (result.summary[c] || 0), 0);
-  const lines = [];
+/**
+ * The differing calls, capped at `limit` lines, with a count of the rest.
+ * `extra` are differences that are not calls (the exit code): listed first, so
+ * the cap cuts calls and never the exit code.
+ */
+function renderDifferent(result, limit, hint, extra = []) {
+  const total = extra.length + CATEGORIES.reduce((n, c) => n + (result.summary[c] || 0), 0);
+  const lines = [...extra];
   for (const category of CATEGORIES) {
     for (const s of result.samples[category] || []) lines.push(sampleLine(category, s));
   }
@@ -227,6 +261,7 @@ async function checkCommand(options = {}, argv = [], io = {}) {
     if (!Number.isInteger(limit) || limit < 1) {
       throw new CheckError(`--limit: se esperaba un entero positivo, no "${options.limit}"`);
     }
+    const allowExit = parseAllowExit(options.allowExit);
 
     const flowRoot = findFlowtraceRoot(cwd);
     const key = baselineKey({
@@ -257,9 +292,10 @@ async function checkCommand(options = {}, argv = [], io = {}) {
       say(`flowtrace check: ${refused[1]}`);
       return 2;
     }
-    if (ran.code !== 0) {
+    if (ran.code !== 0 && (ran.signal || !allowExit.includes(ran.code))) {
+      const allow = ran.signal ? '' : ` Si es un resultado esperado: --allow-exit ${ran.code}.`;
       sayAll([
-        `flowtrace check: el comando terminó con código ${ran.code}; no se compara y la baseline no cambia.`,
+        `flowtrace check: el comando terminó con código ${ran.code}; no se compara y la baseline no cambia.${allow}`,
         ...(await failureDetail(p.current, ran.output)),
       ]);
       return 2;
@@ -274,6 +310,8 @@ async function checkCommand(options = {}, argv = [], io = {}) {
       sayAll([
         'flowtrace check: la traza está vacía (ninguna función instrumentada se ejecutó).',
         '  Revisa el prefijo con --package-prefix: un prefijo que no coincide da una traza vacía.',
+        // An allowed non-zero code can also be `flowtrace run` itself failing.
+        ...(ran.code !== 0 ? [`  El comando terminó con código ${ran.code}:`, ...tail(ran.output)] : []),
       ]);
       return 2;
     }
@@ -283,14 +321,28 @@ async function checkCommand(options = {}, argv = [], io = {}) {
       const now = new Date().toISOString();
       let createdAt = now;
       try { createdAt = JSON.parse(fs.readFileSync(p.meta, 'utf-8')).createdAt || now; } catch { /* first record */ }
-      fs.writeFileSync(p.meta, JSON.stringify({ command: argv, cwd: path.relative(flowRoot, cwd) || '.', createdAt, updatedAt: now }, null, 2) + '\n');
+      fs.writeFileSync(p.meta, JSON.stringify({ command: argv, cwd: path.relative(flowRoot, cwd) || '.', exitCode: ran.code, createdAt, updatedAt: now }, null, 2) + '\n');
       const rel = path.relative(cwd, p.trace) || p.trace;
       const full = options.changed !== undefined ? '; --changed no aplica al grabar: se trazó el proyecto entero' : '';
-      say(`flowtrace check: ${hadBaseline ? 'baseline actualizada' : 'baseline grabada (primera ejecución)'} en ${rel}${full}`);
+      const exited = ran.code !== 0 ? `; el comando salió con código ${ran.code}` : '';
+      say(`flowtrace check: ${hadBaseline ? 'baseline actualizada' : 'baseline grabada (primera ejecución)'} en ${rel}${exited}${full}`);
       const hint = hadBaseline ? null : ignoreHint(flowRoot);
       if (hint) say(hint);
       return 0;
     }
+
+    // The exit code is behaviour: a program that starts failing (or stops) has
+    // changed even when every traced call is the same. A baseline recorded
+    // before the code was stored says nothing about it, which is not a difference.
+    const was = recordedExitCode(p.meta);
+    const exitDiff = was !== null && was !== ran.code
+      ? [`! código de salida: ${was} → ${ran.code}`]
+      : [];
+    const exitNote = ran.code !== 0 ? `; código de salida ${ran.code}` : '';
+    const exitOnly = () => {
+      sayAll([`flowtrace check: DIFERENTE (${exitDiff.length} diferencia(s))`, ...exitDiff.map((l) => `  ${l}`)]);
+      return 1;
+    };
 
     let from = p.trace;
     let to = p.current;
@@ -309,11 +361,13 @@ async function checkCommand(options = {}, argv = [], io = {}) {
       }
       const n = changedFiles.length;
       if (!before.spans && !after.spans) {
-        say(`flowtrace check: sin cambios: el comando no ejecuta código de los ${n} archivo(s) cambiado(s).`);
+        if (exitDiff.length) return exitOnly();
+        say(`flowtrace check: sin cambios: el comando no ejecuta código de los ${n} archivo(s) cambiado(s)${exitNote}.`);
         return 0;
       }
       if (!before.spans || !after.spans) {
         say(`flowtrace check: DIFERENTE: el comando ${after.spans ? 'ahora ejecuta' : 'ya no ejecuta'} código de los archivos cambiados (${before.spans} → ${after.spans} spans).`);
+        sayAll(exitDiff.map((l) => `  ${l}`));
         return 1;
       }
       from = p.scopedBase;
@@ -344,14 +398,14 @@ async function checkCommand(options = {}, argv = [], io = {}) {
     }
     const result = JSON.parse(captured.join('\n'));
     const rel = (f) => path.relative(cwd, f) || f;
-    if (code === 1) {
-      sayAll(renderDifferent(result, limit, `flowtrace diff ${rel(from)} ${rel(to)}`));
+    if (code === 1 || exitDiff.length) {
+      sayAll(renderDifferent(result, limit, `flowtrace diff ${rel(from)} ${rel(to)}`, exitDiff));
       return 1;
     }
     const truncated = result.truncated_values
       ? `; ${result.truncated_values} valor(es) truncado(s) comparados solo por su prefijo`
       : '';
-    say(`flowtrace check: sin cambios (${result.spans_b} spans${scopeNote})${truncated}`);
+    say(`flowtrace check: sin cambios (${result.spans_b} spans${scopeNote}${exitNote})${truncated}`);
     return 0;
   } catch (err) {
     say(`flowtrace check: ${err.message}`);
@@ -361,6 +415,7 @@ async function checkCommand(options = {}, argv = [], io = {}) {
 
 module.exports = checkCommand;
 module.exports._baselineKey = baselineKey;
+module.exports._parseAllowExit = parseAllowExit;
 module.exports._baselinePaths = baselinePaths;
 module.exports._renderDifferent = renderDifferent;
 module.exports.CheckError = CheckError;

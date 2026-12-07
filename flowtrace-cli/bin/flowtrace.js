@@ -157,6 +157,7 @@ addCompareOptions(program
   .option('--package-prefix <pkg>', 'Prefijo a instrumentar (como en flowtrace run)')
   .option('--inject <strategy>', 'Estrategia de inyección JVM: mvn|gradle|java (default: auto)')
   .option('--limit <n>', 'Máximo de líneas de diferencias a mostrar (default: 5)')
+  .option('--allow-exit <códigos>', 'Códigos de salida del comando que son un resultado esperado, separados por comas (ej. 1 o 1,3): se traza y se compara como siempre. Cualquier otro código distinto de 0 es salida 2')
   .option('--changed [ref]', 'Traza y compara solo los archivos cambiados respecto a <ref> (default: HEAD); ver `flowtrace run --help`'))
   .addHelpText('after', `
 Sin baseline previa, esta ejecución la graba (una línea) y sale con 0. Las baselines
@@ -166,6 +167,10 @@ directorio; --name fija el nombre si el comando va a cambiar.
 Con --changed la baseline se graba siempre sobre el alcance completo y se compara
 proyectada a los archivos cambiados; sin archivos cambiados no se ejecuta nada.
 
+El código de salida del comando forma parte de lo que se compara: la baseline lo guarda y
+uno distinto es una diferencia (una baseline anterior que no lo guardó no lo compara).
+Un comando que sale con código distinto de 0 es salida 2, salvo que --allow-exit lo liste.
+
 Código de salida:
   0  el comportamiento no cambió (o se grabó la baseline)
   1  el comportamiento cambió
@@ -174,6 +179,7 @@ Código de salida:
 Ejemplos:
   flowtrace check -- node app.js
   flowtrace check --update -- node app.js
+  flowtrace check --allow-exit 1 -- node cli.js --strict
   flowtrace check --ignore-key created_at -- python main.py`)
   // 1 means "behaviour differs" here, as in diff: usage errors exit 2.
   .exitOverride((err) => process.exit(err.exitCode === 0 ? 0 : 2))

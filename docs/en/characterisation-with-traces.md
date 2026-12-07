@@ -66,6 +66,35 @@ script otherwise starts a new baseline, which records the refactored behaviour
 as the truth). A baseline that CI must see is a committed trace compared with
 `flowtrace diff`, as above.
 
+### Commands that exit non-zero on purpose: `--allow-exit`
+
+A CLI that returns 1 for "found differences", or the test of an error path,
+exits non-zero by design. List its codes and it is traced and compared like any
+other run:
+
+```bash
+flowtrace check --allow-exit 1 -- node lint-report.js      # one code
+flowtrace check --allow-exit 1,3 -- node lint-report.js    # several
+```
+
+`--allow-exit` takes a comma-separated list of integers from 0 to 255; anything
+else is a usage error (exit 2) before the command runs. A non-zero code that is
+not listed stays exit 2 with the summary, and the message names the flag to use
+if the code was expected.
+
+The exit code is part of what is compared, in every run, with or without the
+flag: the baseline's `<key>.json` stores it as `exitCode`, and a different code
+is a difference (exit 1) shown as `! código de salida: 0 → 1` (the CLI prints Spanish) even when every traced
+call is the same. It is listed before the calls, so `--limit` never cuts it, and
+it also counts under `--changed`, because the command is run whole. A baseline
+recorded before the field existed has no code to compare: that is "unknown", not
+a difference; `--update` stores it.
+
+A non-zero exit that is not the program's own (`flowtrace run` failing to start
+the capture layer) cannot be told apart from it by its code, so listing 1 or 2
+can let such a failure through to the comparison; an empty trace is still exit 2,
+and then the end of the command's output is shown.
+
 ### Only the files you changed: `--changed`
 
 ```bash

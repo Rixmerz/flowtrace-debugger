@@ -68,6 +68,36 @@ script empieza una baseline nueva, y esa graba el comportamiento refactorizado c
 verdad). Una baseline que CI deba ver es una traza versionada comparada con
 `flowtrace diff`, como arriba.
 
+### Comandos que salen con error a propósito: `--allow-exit`
+
+Un CLI que devuelve 1 para "encontré diferencias", o el test de una ruta de
+error, sale con código distinto de 0 por diseño. Lista sus códigos y se traza y
+se compara como cualquier otra ejecución:
+
+```bash
+flowtrace check --allow-exit 1 -- node lint-report.js      # un código
+flowtrace check --allow-exit 1,3 -- node lint-report.js    # varios
+```
+
+`--allow-exit` recibe una lista de enteros de 0 a 255 separados por comas; todo
+lo demás es un error de uso (salida 2) antes de ejecutar el comando. Un código
+distinto de 0 que no esté en la lista sigue siendo salida 2 con el resumen, y el
+mensaje nombra la opción a usar si el código era esperado.
+
+El código de salida es parte de lo que se compara, en toda ejecución, con o sin
+la opción: el `<clave>.json` de la baseline lo guarda como `exitCode`, y un código
+distinto es una diferencia (salida 1) que se muestra como `! código de salida:
+0 → 1` aunque todas las llamadas trazadas sean iguales. Sale antes que las
+llamadas, así que `--limit` nunca lo recorta, y cuenta también con `--changed`,
+porque el comando se ejecuta entero. Una baseline grabada antes de que existiera
+el campo no tiene código que comparar: es "desconocido", no una diferencia;
+`--update` lo guarda.
+
+Una salida distinta de 0 que no es del programa (`flowtrace run` que no consigue
+arrancar la capa de captura) no se distingue de la suya por el código, así que
+listar 1 o 2 puede dejar pasar ese fallo hasta la comparación; una traza vacía
+sigue siendo salida 2, y entonces se muestra el final de la salida del comando.
+
 ### Solo los archivos que cambiaste: `--changed`
 
 ```bash

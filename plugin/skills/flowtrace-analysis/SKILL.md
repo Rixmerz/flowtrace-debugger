@@ -24,6 +24,8 @@ flowtrace check -- <command>              # 0 same, 1 differs (lists the calls),
 flowtrace check --update -- <command>     # accept the new behaviour
 ```
 
+A command that exits non-zero is exit 2; if that is its expected result (a CLI returning 1 for "found differences"), add `--allow-exit 1`. The exit code is compared like any other behaviour.
+
 `--changed` works here too. A volatile value (id, timestamp) shows up as a difference: add `--ignore-key <name>` or `--ignore-method <glob>`, never an ignore just to get exit 0. Two stored traces: `flowtrace diff base.jsonl new.jsonl`.
 
 ## Reading a trace

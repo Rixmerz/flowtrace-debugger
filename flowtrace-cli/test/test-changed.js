@@ -351,6 +351,30 @@ test('check --changed: an unchanged sibling in the same directory is not part of
   assert.ok(!/f3/.test(r.out), 'src/c.js shares the directory but is not in the diff');
 });
 
+test('check --changed: the command now exiting non-zero is a difference even when no changed code runs', () => {
+  const d = recorded();
+  // main.js is the only changed file and has no function of its own, so nothing is in scope.
+  write(d, { 'main.js': `${NODE_FILES['main.js']}process.exitCode = 1;\n` });
+  const r = check(d, ['--changed', '--allow-exit', '1']);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /DIFERENTE \(1 diferencia/);
+  assert.match(r.out, /! código de salida: 0 → 1/);
+  assert.equal(check(d, ['--changed']).code, 2, 'unlisted, it is still a failed command');
+});
+
+test('check --changed: an exit-code difference and a call difference in the changed file come together', () => {
+  const d = recorded();
+  write(d, {
+    'main.js': `${NODE_FILES['main.js']}process.exitCode = 1;\n`,
+    'lib.js': 'function price(n) { return { total: n * 3 }; }\nmodule.exports = { price };\n',
+  });
+  const r = check(d, ['--changed', '--allow-exit', '1']);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /DIFERENTE \(2 diferencia/);
+  assert.match(r.out, /! código de salida: 0 → 1/);
+  assert.match(r.out, /lib\.price: result\.value\.total: 4 → 6/);
+});
+
 test('check --changed with nothing changed, or only unrelated files: exit 0 and the command does not run', () => {
   const d = recorded({ 'main.js': `require('fs').appendFileSync('ran.log', 'x');\n${NODE_FILES['main.js']}` });
   git(d, 'add', '-A'); git(d, 'commit', '-qm', 'main logs its runs');

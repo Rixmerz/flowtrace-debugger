@@ -229,7 +229,12 @@ One command, no baseline to manage by hand:
 flowtrace check -- python myapp.py     # first run records the baseline, exit 0
 flowtrace check -- python myapp.py     # later: exit 0 unchanged, 1 different, 2 could not run
 flowtrace check --update -- python myapp.py   # accept the new behaviour as the baseline
+flowtrace check --allow-exit 1 -- python myapp.py   # a command that exits 1 on purpose: compare it anyway
 ```
+
+A command that exits non-zero is exit 2 unless `--allow-exit <codes>` lists the
+code. The exit code is compared too: the baseline stores it, and a different one
+is a difference (exit 1).
 
 Add `--changed [ref]` to `run` or `check` to instrument only the files in
 `git diff <ref>` (default `HEAD`, new files included) instead of the whole

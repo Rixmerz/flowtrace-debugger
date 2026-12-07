@@ -208,6 +208,150 @@ test('usage errors are exit 2: no command, an unknown option', () => {
   assert.equal(check(d, ['--bogus']).code, 2);
 });
 
+// ---------- the command's exit code ----------
+
+/** APP(factor) that ends with the given exit code, after tracing as usual. */
+const APP_EXIT = (code, factor = 2) => `${APP(factor)}\nprocess.exitCode = ${code};\n`;
+const metaOf = (cwd) => {
+  const dir = path.join(cwd, '.flowtrace', 'baselines');
+  const file = fs.readdirSync(dir).find((f) => f.endsWith('.json'));
+  return { file: path.join(dir, file), json: JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8')) };
+};
+
+test('--allow-exit: a listed non-zero code is recorded, then compared like any run', () => {
+  const d = project(APP_EXIT(1));
+  const first = check(d, ['--allow-exit', '1']);
+  assert.equal(first.code, 0, first.out + first.err);
+  assert.match(first.out, /baseline grabada.*el comando salió con código 1/);
+  assert.equal(metaOf(d).json.exitCode, 1);
+  const same = check(d, ['--allow-exit', '1']);
+  assert.equal(same.code, 0, same.out + same.err);
+  assert.equal(lines(same.out).length, 1, same.out);
+  assert.match(same.out, /sin cambios \(\d+ spans; código de salida 1\)/);
+  fs.writeFileSync(path.join(d, 'app.js'), APP_EXIT(1, 3));
+  const diff = check(d, ['--allow-exit', '1']);
+  assert.equal(diff.code, 1, diff.out + diff.err);
+  assert.match(diff.out, /result\.value\.total: 42 → 63/);
+  assert.ok(!/código de salida:/.test(diff.out), 'same exit code, so no exit-code difference');
+});
+
+test('--allow-exit takes a list; any listed code passes and any other still does not', () => {
+  const d = project(APP_EXIT(3));
+  assert.equal(check(d, ['--allow-exit', '1,3']).code, 0);
+  assert.equal(check(d, ['--allow-exit', ' 1 , 3 ']).code, 0, 'spaces around entries are fine');
+  assert.equal(check(d, ['--allow-exit', '0,3']).code, 0, 'listing 0 is harmless');
+  assert.equal(check(d, ['--allow-exit', '1,2']).code, 2, 'a list that leaves out 3');
+});
+
+test('the exit code is compared: 0 -> 1 (allowed) is a difference even when every call is the same', () => {
+  const d = project(APP_EXIT(0));
+  assert.equal(check(d).code, 0);
+  fs.writeFileSync(path.join(d, 'app.js'), APP_EXIT(1));
+  const r = check(d, ['--allow-exit', '1']);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(lines(r.out).length, 2, r.out);
+  assert.match(r.out, /DIFERENTE \(1 diferencia/);
+  assert.match(r.out, /! código de salida: 0 → 1/);
+  // The baseline is not replaced by a run that differed; --update accepts it.
+  assert.equal(metaOf(d).json.exitCode, 0);
+  assert.equal(check(d, ['--allow-exit', '1', '--update']).code, 0);
+  assert.equal(metaOf(d).json.exitCode, 1);
+  assert.equal(check(d, ['--allow-exit', '1']).code, 0);
+});
+
+test('the exit code is compared the other way too: 1 -> 0 is a difference', () => {
+  const d = project(APP_EXIT(1));
+  assert.equal(check(d, ['--allow-exit', '1']).code, 0);
+  fs.writeFileSync(path.join(d, 'app.js'), APP_EXIT(0));
+  const r = check(d, ['--allow-exit', '1']);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /! código de salida: 1 → 0/);
+});
+
+test('an exit-code difference and call differences are reported together, the exit code first and never cut by --limit', () => {
+  const d = project(APP_EXIT(0));
+  check(d);
+  fs.writeFileSync(path.join(d, 'app.js'), APP_EXIT(1, 3));
+  const calls = check(d, ['--allow-exit', '1', '--limit', '9']);
+  const callLines = lines(calls.out).filter((l) => l.startsWith('  *')).length;
+  assert.ok(callLines >= 2, calls.out);
+  const r = check(d, ['--allow-exit', '1', '--limit', '1']);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, new RegExp(`DIFERENTE \\(${callLines + 1} diferencia`), 'the exit code counts as one more');
+  assert.equal(lines(r.out)[1].trim(), '! código de salida: 0 → 1');
+  assert.equal(lines(r.out).length, 3, 'one line shown, then the count of the rest');
+  assert.match(r.out, new RegExp(`… y ${callLines} más`));
+});
+
+test('a code the list does not name is still exit 2, with the summary, and the baseline is untouched', () => {
+  const d = project(APP(2));
+  check(d);
+  const before = metaOf(d).json;
+  fs.writeFileSync(path.join(d, 'app.js'), APP_EXIT(3));
+  const r = check(d, ['--allow-exit', '1,2']);
+  assert.equal(r.code, 2, r.out + r.err);
+  assert.match(r.out, /terminó con código 3; no se compara/);
+  assert.deepEqual(metaOf(d).json, before);
+  const none = check(d);
+  assert.equal(none.code, 2, 'and without the option, as before');
+  assert.match(none.out, /terminó con código 3.*--allow-exit 3/, 'the message names the way out');
+});
+
+test('a failing run recorded as the first run stays unrecorded unless its code is listed', () => {
+  const d = project(APP_EXIT(1));
+  assert.equal(check(d).code, 2);
+  assert.deepEqual(baselines(d).filter((f) => !f.endsWith('.current.jsonl')), []);
+});
+
+test('a baseline recorded before exit codes were stored is "unknown", not a difference', () => {
+  const d = project(APP_EXIT(0));
+  check(d);
+  const { file, json } = metaOf(d);
+  delete json.exitCode;
+  fs.writeFileSync(file, JSON.stringify(json));
+  assert.equal(check(d).code, 0, 'exit 0 against an unknown code');
+  fs.writeFileSync(path.join(d, 'app.js'), APP_EXIT(1));
+  const r = check(d, ['--allow-exit', '1']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.ok(!/DIFERENTE/.test(r.out), r.out);
+  fs.rmSync(file);
+  assert.equal(check(d, ['--allow-exit', '1']).code, 0, 'no metadata file at all is unknown too');
+  fs.writeFileSync(file, '{ not json');
+  assert.equal(check(d, ['--allow-exit', '1']).code, 0, 'and so is a corrupt one');
+});
+
+test('a default run records the exit code 0 in the baseline metadata', () => {
+  const d = project(APP(2));
+  check(d);
+  assert.equal(metaOf(d).json.exitCode, 0);
+});
+
+test('a malformed --allow-exit is a usage error: exit 2, one line, nothing run or recorded', () => {
+  for (const bad of ['', 'x', '1,', ',1', '1,,3', '1;3', '-1', '1.5', '256', '1000', '0x1', 'one']) {
+    const d = project(`${APP(2)}\nrequire('fs').writeFileSync('ran.txt', 'x');\n`);
+    const r = check(d, ['--allow-exit', bad]);
+    assert.equal(r.code, 2, `"${bad}": ${r.out}${r.err}`);
+    assert.equal(lines(r.out).length, 1, `"${bad}": ${r.out}`);
+    assert.match(r.out, /--allow-exit: se esperaba una lista de códigos de salida/);
+    assert.ok(!fs.existsSync(path.join(d, 'ran.txt')), `"${bad}": the command must not run`);
+    assert.ok(!fs.existsSync(path.join(d, '.flowtrace')), `"${bad}": nothing recorded`);
+  }
+  const d = project(APP(2));
+  const missing = spawnSync(process.execPath, [BIN, 'check', '--lang', 'node', '--', 'node', 'app.js', '--allow-exit'], { cwd: d, encoding: 'utf-8' });
+  assert.equal(missing.status, 0, 'after `--` it belongs to the command, not to check');
+  const noValue = spawnSync(process.execPath, [BIN, 'check', '--allow-exit'], { cwd: d, encoding: 'utf-8' });
+  assert.equal(noValue.status, 2, 'the option without a value is commander\'s usage error, also 2');
+});
+
+test('parseAllowExit: sorted, de-duplicated integers, or an error', () => {
+  const { _parseAllowExit: parse } = require('../lib/commands/check');
+  assert.deepEqual(parse(undefined), []);
+  assert.deepEqual(parse('3,1,3'), [1, 3]);
+  assert.deepEqual(parse('255'), [255]);
+  assert.throws(() => parse('256'), /--allow-exit/);
+  assert.throws(() => parse(true), /--allow-exit/);
+});
+
 test('the baseline key is stable, depends on the command and the directory, and --name replaces it', () => {
   const { _baselineKey: key } = require('../lib/commands/check');
   const a = key({ argv: ['node', 'a.js'], relCwd: '.' });

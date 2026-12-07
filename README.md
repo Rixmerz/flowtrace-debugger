@@ -229,7 +229,12 @@ Un solo comando, sin gestionar la baseline a mano:
 flowtrace check -- python miapp.py     # la primera vez graba la baseline, sale con 0
 flowtrace check -- python miapp.py     # después: 0 igual, 1 distinto, 2 no se pudo ejecutar o comparar
 flowtrace check --update -- python miapp.py   # acepta el comportamiento nuevo como baseline
+flowtrace check --allow-exit 1 -- python miapp.py   # un comando que sale con 1 a propósito: se compara igual
 ```
+
+Un comando que sale con código distinto de 0 es salida 2, salvo que
+`--allow-exit <códigos>` lo liste. El código de salida también se compara: la
+baseline lo guarda y uno distinto es una diferencia (salida 1).
 
 Con `--changed [ref]` en `run` o `check` se instrumentan solo los archivos de
 `git diff <ref>` (por defecto `HEAD`, incluidos los nuevos) en vez de todo el

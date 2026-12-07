@@ -33,6 +33,18 @@ independently; each release names them.
   `--changed`, both traces are projected onto the changed files by the `file`
   field of `enter` events before comparing, so a directory- or package-wide
   filter cannot produce phantom differences.
+- **`flowtrace check --allow-exit <codes>`: characterise a command that exits
+  non-zero on purpose.** A comma list of integers (0 to 255; anything else is a
+  usage error, exit 2, before the command runs). When the command's exit code is
+  listed, the run is recorded or compared as normal; an unlisted non-zero code
+  stays exit 2 with the summary, which now names the flag. The exit code is
+  part of what is compared, on every run: the baseline metadata stores it
+  (`exitCode`), and a different one is a difference (exit 1, `! código de
+  salida: 0 → 1`), listed before the calls so `--limit` never cuts it. A
+  baseline without the field is "unknown", not a difference. Why: a CLI that
+  returns 1 for "found differences", or the test of an error path, could not be
+  characterised at all, and a program that started failing was invisible when
+  its traced calls happened to be the same.
 - **`flowtrace summary [file] [--lines n]`: a trace in a few lines.** The first
   error (an origin: the span that failed, not the callers the exception unwinds
   through), where it happened (`file:line`), the call path from the root with
