@@ -40,8 +40,8 @@ Fixes # (issue)
       the diff**; every changed line is explained by this change
 - [ ] Touched `mcp-server/src` → ran `make bundle-mcp` and committed the bundle
 - [ ] Touched `flowtrace-dashboard/` → ran `make bundle-dashboard` and committed it
-- [ ] Touched `mcp-server/src/runtimes.ts` → the READMEs, `plugin/commands/trace.md`
-      and the skill still agree (`make check-docs`)
+- [ ] Touched `mcp-server/src/runtimes.ts` → the READMEs
+      and the plugin skill still agree (`make check-docs`)
 - [ ] Changed an emitted field → the schema, all six capture layers, the
       fixtures and both consumers move in this commit
 - [ ] Added tests for the behaviour this changes

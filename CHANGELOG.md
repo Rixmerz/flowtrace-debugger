@@ -46,6 +46,20 @@ independently; each release names them.
   the dashboard, the truncation system only clips individual values, and the MCP
   `trace_find_error` loads the whole file and returns an uncapped path.
 
+### Changed
+
+- **The plugin carries less prose.** `plugin/agents/flowtrace-analyst.md` and
+  `plugin/commands/{trace,analyze,diff}.md` are gone, and the skill is down from
+  8.3 KB to 2.1 KB: when to reach for the tool (a bug with no visible cause; a
+  refactor without tests), the exact `flowtrace run`, `check`, `diff` and
+  `summary` commands, and the few reading rules a `--help` does not say. The
+  method and process prose is removed; the facts that were only in `trace.md`
+  (supported runtimes, propagation) live in the `flowtrace://runtimes`
+  resource. `scripts/check-docs.mjs` no longer lists `trace.md`. The plugin
+  text describes `check`, `summary` and `--changed`, which exist from the CLI
+  release that carries them: the shim `plugin/bin/flowtrace` pins the CLI
+  version, so bump the pin (and the plugin version) in that release.
+
 ## [4.3.0] - 2026-11-28 — capture layers 2.3.0, Rust 0.2.0, browser 2.3.0, plugin 2.10.0
 
 Behavioural trace comparison (`flowtrace diff`, `trace_behavior_diff`),

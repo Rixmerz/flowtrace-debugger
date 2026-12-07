@@ -164,10 +164,6 @@ fingerprints:
   rule_id: RP1
   file: plugin/bin/flowtrace
   reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
-- hash: sha256:1a163451e7f17cb54ed039c8873f3acd4f9ae1aa010813e05daebe01b6d22171
-  rule_id: RP1
-  file: plugin/commands/trace.md
-  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
 - hash: sha256:e2c5d096bfacea8ebea330aa82e963bffad5cb51129cdc59eb63feaab0f3b5ec
   rule_id: RP1
   file: plugin/mcp/server.bundle.js
@@ -463,10 +459,6 @@ fingerprints:
 - hash: sha256:2f1142a7c9a2a04cd3b9d7841d1c8f71f1a2e21757c9e738eceed31b293feb88
   rule_id: P9
   file: flowtrace-cli/vendor/dashboard/server/server.bundle.js
-  reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
-- hash: sha256:1c3ff9e5f936badae2306237b7eca64c037dc36c0ca653d0b5b9a0ea5b848c83
-  rule_id: P4
-  file: plugin/commands/trace.md
   reason: 'Reviewed: findings accepted after the tool-pinning fix (#18)'
 - hash: sha256:80bb815dec713cd3383911d8c857b8fea41e1992e42b0105d13274bc89926834
   rule_id: SC1
