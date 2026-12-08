@@ -209,7 +209,47 @@ bundle de un solo archivo:
 El plugin también deja `flowtrace` en el PATH, así que `flowtrace run -- ...`
 funciona sin instalación global.
 
+### Una traza en pocas líneas
+
+```bash
+flowtrace summary                       # la traza más reciente de .flowtrace/
+flowtrace summary traza.jsonl --lines 8
+```
+
+El primer error, dónde ocurrió y el camino de llamadas hasta él (argumentos
+recortados a una línea), con recuentos de lo que no cupo: otros errores por tipo,
+spans que nunca se cerraron, llamadas intermedias omitidas. El límite de líneas es
+duro, así que la salida se puede pegar tal cual en una conversación.
+
 ### Caracterización con trazas
+
+Un solo comando, sin gestionar la baseline a mano:
+
+```bash
+flowtrace check -- python miapp.py     # la primera vez graba la baseline, sale con 0
+flowtrace check -- python miapp.py     # después: 0 igual, 1 distinto, 2 no se pudo ejecutar o comparar
+flowtrace check --update -- python miapp.py   # acepta el comportamiento nuevo como baseline
+flowtrace check --allow-exit 1 -- python miapp.py   # un comando que sale con 1 a propósito: se compara igual
+```
+
+Un comando que sale con código distinto de 0 es salida 2, salvo que
+`--allow-exit <códigos>` lo liste. El código de salida también se compara: la
+baseline lo guarda y uno distinto es una diferencia (salida 1).
+
+Con `--changed [ref]` en `run` o `check` se instrumentan solo los archivos de
+`git diff <ref>` (por defecto `HEAD`, incluidos los nuevos) en vez de todo el
+proyecto; si no cambió nada lo dice y no ejecuta el comando.
+
+| Runtime | `--changed` |
+|---|---|
+| Node / TypeScript | exactamente los archivos cambiados (el filtro de la capa acepta una lista de rutas separadas por comas); una ruta con coma: salida 2 |
+| Python | un módulo por archivo cambiado; un `__init__.py` selecciona su paquete entero |
+| Java, Go, Rust | salida 2 con el motivo en una línea (sus filtros reciben un prefijo de paquete, un paquete o un crate, no una lista de archivos) |
+
+Imprime una línea si no cambió nada y, si cambió, las llamadas que difieren (cinco
+por defecto, `--limit`) con la cuenta del resto. Las baselines son locales, en
+`.flowtrace/baselines/`, identificadas por el comando y su directorio (`--name`
+fija el nombre). Para versionar una baseline y que llegue a CI, usa los dos pasos de abajo.
 
 ```bash
 flowtrace run -- python miapp.py                       # graba la base y versiónala

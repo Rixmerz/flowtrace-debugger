@@ -31,6 +31,103 @@ Options: `--ignore-method <glob>` and `--ignore-key <key>` (both repeatable),
 memory addresses such as `0x7f3a…` verbatim instead of as `0x<addr>`), `--limit N` (samples per category, default
 10; counts are always exact), `--json` (the same object the MCP tool returns).
 
+## One command: `flowtrace check`
+
+```bash
+flowtrace check -- python checkout.py            # first run: records the baseline, exit 0
+flowtrace check -- python checkout.py            # later runs: compare with it
+flowtrace check --update -- python checkout.py   # replace the baseline
+```
+
+It runs the command under `flowtrace run` and compares with the same code as
+`flowtrace diff`, so the ignore flags (`--ignore-key`, `--ignore-method`,
+`--ignore-order`, `--no-error-msg`, `--no-normalize-addresses`,
+`--ignore-file`, `--max-spans`) and the default normalisation work unchanged.
+
+| Exit | Meaning |
+|---|---|
+| 0 | behaviour unchanged, or no baseline existed and this run became it |
+| 1 | behaviour differs |
+| 2 | could not run or compare: the command exited non-zero, no instrumented function ran, or the comparison was incomplete |
+
+A failing command is exit 2 and never touches the baseline: a run that died
+half way would otherwise be reported as "calls removed". Output is a single line
+when unchanged; when different, the differing calls, at most `--limit` (default
+5), then `… and N more` and the `flowtrace diff` command that shows all of them.
+
+**Where baselines live.** `.flowtrace/baselines/<key>.jsonl` (plus a `<key>.json`
+with the command and dates, and `<key>.current.jsonl`, the latest run). That is
+the directory `flowtrace init` gitignores and `flowtrace run` already writes to,
+so recording one does not dirty the working tree; the first `check` after
+`git clone` records again instead of comparing. The key is a slug of the command
+plus a hash of the command and its directory relative to the project, so several
+checks coexist. Pin it with `--name` when the command will change (renaming a
+script otherwise starts a new baseline, which records the refactored behaviour
+as the truth). A baseline that CI must see is a committed trace compared with
+`flowtrace diff`, as above.
+
+### Commands that exit non-zero on purpose: `--allow-exit`
+
+A CLI that returns 1 for "found differences", or the test of an error path,
+exits non-zero by design. List its codes and it is traced and compared like any
+other run:
+
+```bash
+flowtrace check --allow-exit 1 -- node lint-report.js      # one code
+flowtrace check --allow-exit 1,3 -- node lint-report.js    # several
+```
+
+`--allow-exit` takes a comma-separated list of integers from 0 to 255; anything
+else is a usage error (exit 2) before the command runs. A non-zero code that is
+not listed stays exit 2 with the summary, and the message names the flag to use
+if the code was expected.
+
+The exit code is part of what is compared, in every run, with or without the
+flag: the baseline's `<key>.json` stores it as `exitCode`, and a different code
+is a difference (exit 1) shown as `! código de salida: 0 → 1` (the CLI prints Spanish) even when every traced
+call is the same. It is listed before the calls, so `--limit` never cuts it, and
+it also counts under `--changed`, because the command is run whole. A baseline
+recorded before the field existed has no code to compare: that is "unknown", not
+a difference; `--update` stores it.
+
+A non-zero exit that is not the program's own (`flowtrace run` failing to start
+the capture layer) cannot be told apart from it by its code, so listing 1 or 2
+can let such a failure through to the comparison; an empty trace is still exit 2,
+and then the end of the command's output is shown.
+
+### Only the files you changed: `--changed`
+
+```bash
+flowtrace check --changed -- python checkout.py          # working tree vs HEAD
+flowtrace check --changed HEAD~1 -- python checkout.py   # vs another ref
+flowtrace run --changed -- python checkout.py            # the same limit, no comparison
+```
+
+The files are those of `git diff <ref>` (staged, unstaged and new untracked
+ones; `.flowtrace/` never). They become the capture layer's own filter
+(`FLOWTRACE_PACKAGE_PREFIX`), so what can be narrowed is what each filter can
+say:
+
+| Runtime | What `--changed` instruments |
+|---|---|
+| Node / TypeScript | exactly the changed files, however many: the layer's filter takes a comma-separated list of paths. A path containing a comma cannot be written in that list (it has no escape: `\` is the Windows path separator), so it is refused with exit 2 instead of being split in two; that includes a project directory whose own name has a comma |
+| Python | the module of each file (found from the `__init__.py` chain). An `__init__.py` selects its whole package |
+| Java, Go, Rust | exit 2 with a one-line reason; nothing is traced rather than everything |
+
+With nothing to trace (no change, or none in a file of that runtime) it prints
+why and exits 0 without running the command.
+
+In `check` the baseline is always recorded over the whole project (a baseline
+taken over whichever files differ today could not be compared with a later run
+that differs in others), and `--changed` only narrows the run being compared.
+Both traces are then reduced to the spans declared in the changed files, by the
+`file` field of their `enter` events, with calls re-parented to the nearest
+kept caller. That makes a directory- or package-wide filter harmless, and makes
+the comparison say only what happened *in the files you touched*. If the
+command never reaches them, `check` says so and exits 0; if it starts or stops
+reaching them, that is a difference (exit 1). A baseline recorded before `file`
+existed cannot be reduced: exit 2, re-record with `--update`.
+
 ## What is compared
 
 Both traces are folded into call trees. A call's identity is

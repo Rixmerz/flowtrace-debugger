@@ -209,7 +209,47 @@ single-file bundle:
 The plugin also puts `flowtrace` on the PATH, so `flowtrace run -- ...` works
 with no global install.
 
+### A trace in a few lines
+
+```bash
+flowtrace summary                       # newest trace in .flowtrace/
+flowtrace summary trace.jsonl --lines 8
+```
+
+The first error, where it happened and the call path to it (arguments trimmed to
+one line), with counts for what did not fit: other errors by type, spans that
+never closed, intermediate calls left out. The line cap is hard, so the output
+is safe to paste into a conversation as it is.
+
 ### Characterisation with traces
+
+One command, no baseline to manage by hand:
+
+```bash
+flowtrace check -- python myapp.py     # first run records the baseline, exit 0
+flowtrace check -- python myapp.py     # later: exit 0 unchanged, 1 different, 2 could not run
+flowtrace check --update -- python myapp.py   # accept the new behaviour as the baseline
+flowtrace check --allow-exit 1 -- python myapp.py   # a command that exits 1 on purpose: compare it anyway
+```
+
+A command that exits non-zero is exit 2 unless `--allow-exit <codes>` lists the
+code. The exit code is compared too: the baseline stores it, and a different one
+is a difference (exit 1).
+
+Add `--changed [ref]` to `run` or `check` to instrument only the files in
+`git diff <ref>` (default `HEAD`, new files included) instead of the whole
+project; with nothing changed it says so and does not run the command.
+
+| Runtime | `--changed` |
+|---|---|
+| Node / TypeScript | exactly the changed files (the layer's filter takes a comma-separated list of paths); a path containing a comma: exit 2 |
+| Python | one module per changed file; an `__init__.py` selects its whole package |
+| Java, Go, Rust | exit 2 with a one-line reason (their filters take a package prefix, a package or a crate, not a file list) |
+
+It prints one line when nothing changed, and otherwise the differing calls
+(five by default, `--limit`) with a count of the rest. Baselines are local, in
+`.flowtrace/baselines/`, keyed by the command and its directory (`--name` pins
+the key). To commit a baseline for CI, use the two steps below.
 
 ```bash
 flowtrace run -- python myapp.py                       # record the baseline and commit it

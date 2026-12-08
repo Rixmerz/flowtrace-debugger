@@ -9,6 +9,94 @@ independently; each release names them.
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-07 — CLI 4.4.0, Node 2.4.0, plugin 2.11.0
+
+`flowtrace check`, `--changed` and `--allow-exit`: characterise a command
+against a stored baseline, limited to what a change touches.
+
+### Versions in this release
+
+| Manifest | Version | |
+|---|---|---|
+| `flowtrace-cli/package.json` (`@rixmerz/flowtrace`) | 4.4.0 | bumped; the plugin shim `plugin/bin/flowtrace` pins it |
+| `package.json` (root, private) | 4.4.0 | bumped to match the CLI |
+| `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` | 2.11.0 | bumped together |
+| `capture/node/package.json` | 2.4.0 | bumped: comma-separated `FLOWTRACE_PACKAGE_PREFIX` |
+| Every other manifest | — | unchanged since 4.3.0 |
+
+### Added
+
+- **`flowtrace check [options] -- <command>`: characterisation in one command.**
+  It runs the command under `flowtrace run`, then compares the new trace with
+  the stored baseline using the same comparison as `flowtrace diff`. Exit 0
+  behaviour unchanged, 1 behaviour differs, 2 could not run or compare (the
+  command failed, the trace is empty, the comparison was incomplete). The first
+  run records the baseline and exits 0; `--update` replaces it. Output is one
+  line when unchanged, and otherwise the differing calls capped at `--limit`
+  (default 5) with a count of the rest. Baselines live in
+  `.flowtrace/baselines/` (gitignored by `flowtrace init`), keyed by the command
+  and its directory; `--name` pins the key.
+- **`--changed [ref]` on `flowtrace run` and `flowtrace check`: trace only what
+  the change touches.** It limits instrumentation to the files in `git diff
+  <ref>` (default `HEAD`; staged, unstaged and untracked files, never
+  `.flowtrace/`), translated into the capture layer's existing
+  `FLOWTRACE_PACKAGE_PREFIX`. Node/TS: exactly the changed files, passed as a
+  comma-separated list (see Changed); a path containing a comma is refused.
+  Python: one module per file; an `__init__.py` selects its whole package. Java, Go and Rust exit 2 with a one-line reason. With
+  nothing to trace it says so and exits 0 without running the command. In
+  `check` the baseline is always recorded over the whole project and, with
+  `--changed`, both traces are projected onto the changed files by the `file`
+  field of `enter` events before comparing, so a directory- or package-wide
+  filter cannot produce phantom differences.
+- **`flowtrace check --allow-exit <codes>`: characterise a command that exits
+  non-zero on purpose.** A comma list of integers (0 to 255; anything else is a
+  usage error, exit 2, before the command runs). When the command's exit code is
+  listed, the run is recorded or compared as normal; an unlisted non-zero code
+  stays exit 2 with the summary, which now names the flag. The exit code is
+  part of what is compared, on every run: the baseline metadata stores it
+  (`exitCode`), and a different one is a difference (exit 1, `! código de
+  salida: 0 → 1`), listed before the calls so `--limit` never cuts it. A
+  baseline without the field is "unknown", not a difference. Why: a CLI that
+  returns 1 for "found differences", or the test of an error path, could not be
+  characterised at all, and a program that started failing was invisible when
+  its traced calls happened to be the same.
+- **`flowtrace summary [file] [--lines n]`: a trace in a few lines.** The first
+  error (an origin: the span that failed, not the callers the exception unwinds
+  through), where it happened (`file:line`), the call path from the root with
+  arguments trimmed to one line, and counts for what was left out: other
+  errors by type, spans still open, omitted intermediate calls. The line cap is
+  hard (default 12, minimum 5) and the failing call always survives it. One
+  streaming pass over the file. `flowtrace check` uses it to explain a command
+  that failed inside instrumented code. Nothing like it existed: `analyze` opens
+  the dashboard, the truncation system only clips individual values, and the MCP
+  `trace_find_error` loads the whole file and returns an uncapped path.
+
+### Changed
+
+- **Node capture: `FLOWTRACE_PACKAGE_PREFIX` accepts a comma-separated list.**
+  A file is instrumented when its path contains any entry (entries are trimmed,
+  empty ones dropped), the same shape the Python layer's filter already has, in
+  both the CJS hook and the ESM loader. A value with no comma behaves exactly as
+  before. There is no escape, so a path containing a comma cannot be named: it
+  would split into two filters, the second one wide. `flowtrace run --changed`
+  refuses such a path (and a project directory with a comma in its name) with
+  exit 2, and the default prefix, the project directory, is passed as "under the
+  working directory" when its name has a comma. Why: a change usually touches
+  several files, and the single-substring filter could only narrow them to their
+  common directory, which defeats `--changed`, and failed outright in a flat
+  project.
+- **The plugin carries less prose.** `plugin/agents/flowtrace-analyst.md` and
+  `plugin/commands/{trace,analyze,diff}.md` are gone, and the skill is down from
+  8.3 KB to 2.1 KB: when to reach for the tool (a bug with no visible cause; a
+  refactor without tests), the exact `flowtrace run`, `check`, `diff` and
+  `summary` commands, and the few reading rules a `--help` does not say. The
+  method and process prose is removed; the facts that were only in `trace.md`
+  (supported runtimes, propagation) live in the `flowtrace://runtimes`
+  resource. `scripts/check-docs.mjs` no longer lists `trace.md`. The plugin
+  text describes `check`, `summary` and `--changed`, which exist from the CLI
+  release that carries them: the shim `plugin/bin/flowtrace` pins the CLI
+  version, so bump the pin (and the plugin version) in that release.
+
 ## [4.3.0] - 2026-11-28 — capture layers 2.3.0, Rust 0.2.0, browser 2.3.0, plugin 2.10.0
 
 Behavioural trace comparison (`flowtrace diff`, `trace_behavior_diff`),

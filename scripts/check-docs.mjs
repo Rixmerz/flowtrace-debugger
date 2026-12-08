@@ -51,8 +51,8 @@ const REQUIRED = [
 
 /**
  * Every file that restates the capability list. It was the two root READMEs
- * only, so the plugin's command file and the skill — which an agent reads far
- * more often than a human reads a README — drifted freely: `trace.md` went on
+ * only, so the plugin's prose — which an agent reads far more often than a
+ * human reads a README — drifted freely: the plugin's trace command went on
  * calling `@rixmerz/flowtrace` "the only published package" and recommending
  * an `npx` invocation the shim had already abandoned for breaking in exactly
  * the projects it exists to trace.
@@ -61,7 +61,6 @@ const DOCS = [
   'README.md',
   'README.en.md',
   'flowtrace-cli/README.md',
-  'plugin/commands/trace.md',
   'plugin/skills/flowtrace-analysis/SKILL.md',
 ];
 

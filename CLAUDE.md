@@ -23,7 +23,7 @@ emitting schema v2.
 The authoritative capability list is `mcp-server/src/runtimes.ts`, served as
 the `flowtrace://runtimes` MCP resource. When support changes, change it there
 first — every prose statement of what is supported (both READMEs,
-`plugin/commands/trace.md`, the skill) is a restatement, and this file has
+the plugin skill) is a restatement, and this file has
 already gone stale against it once.
 
 `capture/browser/` is a fourth, deliberately narrower layer: with no
@@ -176,7 +176,7 @@ produces an empty trace rather than an error:**
 | Java | the class's package (`com.acme`) |
 | Python | the module name (`myapp`, matching `myapp` and `myapp.*`) |
 | Go | the package **import path** (exact, or `prefix/...`) |
-| Node / TS | the **file path** — `filename.includes(prefix)`, so it is a directory, not a package name |
+| Node / TS | the **file path** — `filename.includes(prefix)`, so it is a directory, not a package name; a comma-separated value is a list (any entry matches), so a path cannot contain a comma |
 
 `flowtrace init` writes it to `.flowtrace/config.json` and `flowtrace run`
 honours it: flag > config > auto-detection.
@@ -289,9 +289,9 @@ Transport is stdio — **never write to stdout** outside the MCP protocol.
 
 ### Plugin (`plugin/`)
 
-The distributable Claude Code plugin: skill, subagent, commands, and the MCP
-server as a committed single-file esbuild bundle at `plugin/mcp/server.bundle.js`.
-A plugin install copies a directory and runs no build, so anything the plugin
+The distributable Claude Code plugin: one skill (when to trace, and the exact
+`flowtrace` commands) and the MCP server as a committed single-file esbuild
+bundle at `plugin/mcp/server.bundle.js`. A plugin install copies a directory and runs no build, so anything the plugin
 references must be inside `CLAUDE_PLUGIN_ROOT`, tracked by git, and runnable
 with no `node_modules`. `scripts/check-plugin.mjs` enforces exactly that and
 boots the bundle in an empty directory. Run `make bundle-mcp` after touching
