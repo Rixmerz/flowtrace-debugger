@@ -9,6 +9,21 @@ independently; each release names them.
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-07 — CLI 4.4.0, Node 2.4.0, plugin 2.11.0
+
+`flowtrace check`, `--changed` and `--allow-exit`: characterise a command
+against a stored baseline, limited to what a change touches.
+
+### Versions in this release
+
+| Manifest | Version | |
+|---|---|---|
+| `flowtrace-cli/package.json` (`@rixmerz/flowtrace`) | 4.4.0 | bumped; the plugin shim `plugin/bin/flowtrace` pins it |
+| `package.json` (root, private) | 4.4.0 | bumped to match the CLI |
+| `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` | 2.11.0 | bumped together |
+| `capture/node/package.json` | 2.4.0 | bumped: comma-separated `FLOWTRACE_PACKAGE_PREFIX` |
+| Every other manifest | — | unchanged since 4.3.0 |
+
 ### Added
 
 - **`flowtrace check [options] -- <command>`: characterisation in one command.**
